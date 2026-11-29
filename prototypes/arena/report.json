@@ -1,0 +1,569 @@
+{
+ "thin": [
+  [
+   "styled heavy 6",
+   78.8
+  ],
+  [
+   "WINDUP*+HAYMAKER* x3",
+   73.8
+  ],
+  [
+   "styled big 8",
+   65
+  ],
+  [
+   "styled guard 8",
+   63.8
+  ],
+  [
+   "styled trick 5",
+   63.8
+  ],
+  [
+   "styled tempo 5",
+   56.3
+  ],
+  [
+   "HAYMAKER* x3",
+   47.5
+  ],
+  [
+   "SPIKED* x3",
+   41.9
+  ],
+  [
+   "PARRY* x3",
+   40.6
+  ],
+  [
+   "HEAVY* x3",
+   35
+  ],
+  [
+   "WIND2* x3",
+   34.4
+  ],
+  [
+   "SPIKED x3",
+   30
+  ],
+  [
+   "CROSS* x3",
+   26.3
+  ],
+  [
+   "BREAK* x3",
+   22.5
+  ],
+  [
+   "RISING* x3",
+   20
+  ],
+  [
+   "STOPHIT* x3",
+   18.8
+  ],
+  [
+   "WIND2 x3",
+   12.5
+  ],
+  [
+   "HAYMAKER x3",
+   12.5
+  ],
+  [
+   "JAB* x3",
+   10
+  ],
+  [
+   "WHIRL* x3",
+   9.4
+  ],
+  [
+   "PARRY x3",
+   8.8
+  ],
+  [
+   "COUNTER* x3",
+   6.3
+  ],
+  [
+   "FLURRY* x3",
+   5.6
+  ],
+  [
+   "RISING x3",
+   5
+  ],
+  [
+   "STOPHIT x3",
+   5
+  ],
+  [
+   "BREAK x3",
+   5
+  ],
+  [
+   "styled flurry 6",
+   3.8
+  ],
+  [
+   "HEAVY x3",
+   2.5
+  ],
+  [
+   "JAB x3",
+   1.3
+  ],
+  [
+   "CROSS x3",
+   1.3
+  ],
+  [
+   "BLOCK x3",
+   1.3
+  ],
+  [
+   "BLOCK* x3",
+   1.3
+  ],
+  [
+   "BRACE x3",
+   1.3
+  ],
+  [
+   "BRACE* x3",
+   1.3
+  ],
+  [
+   "AMBUSH x3",
+   1.3
+  ],
+  [
+   "AMBUSH* x3",
+   1.3
+  ],
+  [
+   "COUNTER x3",
+   1.3
+  ],
+  [
+   "SKIN* x3",
+   1.3
+  ],
+  [
+   "WINDUP x3",
+   0.6
+  ],
+  [
+   "WINDUP* x3",
+   0.6
+  ],
+  [
+   "FLURRY x3",
+   0.6
+  ],
+  [
+   "TRIP x3",
+   0.6
+  ],
+  [
+   "TRIP* x3",
+   0.6
+  ],
+  [
+   "BARRAGE x3",
+   0.6
+  ],
+  [
+   "BARRAGE* x3",
+   0.6
+  ],
+  [
+   "QUICK x3",
+   0.6
+  ],
+  [
+   "QUICK* x3",
+   0.6
+  ],
+  [
+   "FINISHER x3",
+   0.6
+  ],
+  [
+   "FINISHER* x3",
+   0.6
+  ],
+  [
+   "WHIRL x3",
+   0.6
+  ],
+  [
+   "SKIN x3",
+   0.6
+  ],
+  [
+   "MOMENTUM x3",
+   0.6
+  ],
+  [
+   "MOMENTUM* x3",
+   0.6
+  ]
+ ],
+ "fight": {
+  "pairs": 240,
+  "contested": 146,
+  "winBestOrder": 72.4,
+  "winRandomOrder": 49.7,
+  "winWorstOfRandom": 29.7,
+  "winKnowingHisOrder": 84.8,
+  "winBestOrderSame8": 72.8,
+  "flipBestVsTypical": 27,
+  "flipBestVsBad": 43.7,
+  "pairsWhereBestBeatsTypicalBy25": 34.9,
+  "orderForOtherOpponent": {
+   "pairs": 79,
+   "bestForHim": 86.2,
+   "bestForSomeoneElse": 72.5,
+   "random": 50.2
+  },
+  "fightSeconds": {
+   "p10": 9.1,
+   "median": 16,
+   "p90": 35.1,
+   "max": 55
+  },
+  "endedInBleed": 7,
+  "draws": 0.2,
+  "loserAheadAtHalfTime": 23.1,
+  "leadChangesPerFight": 2.67,
+  "bySize": [
+   {
+    "size": "small",
+    "n": 56,
+    "best": 65,
+    "random": 53.3,
+    "oracle": 76.2
+   },
+   {
+    "size": "mid",
+    "n": 52,
+    "best": 77.7,
+    "random": 50.2,
+    "oracle": 90.3
+   },
+   {
+    "size": "large",
+    "n": 38,
+    "best": 75.9,
+    "random": 43.8,
+    "oracle": 90.1
+   }
+  ],
+  "ms": 20898
+ },
+ "lobby": {
+  "lobbies": 600,
+  "ms": 422316,
+  "rounds": {
+   "mean": 14.1,
+   "min": 12,
+   "max": 17
+  },
+  "msPerBotTurn": 63,
+  "placeByStyle": {
+   "heavy": 4.08,
+   "flurry": 4.53,
+   "guard": 4.74,
+   "trick": 4.13,
+   "tempo": 4.33,
+   "big": 4.99,
+   "open": 4.6
+  },
+  "scouting": {
+   "opponentReaderVsBlind": {
+    "reader": 3.94,
+    "blind": 5.06,
+    "n": 800
+   },
+   "opponentReaderVsLobbyReader": {
+    "reader": 4.21,
+    "lobbyOnly": 4.8,
+    "n": 800
+   },
+   "thinVsWide": {
+    "atMost5": 4.26,
+    "atLeast9": 4.74,
+    "n": 800
+   },
+   "readForBuyingAndOrderVsOrderOnly": {
+    "everything": 4.07,
+    "orderOnly": 4.93,
+    "n": 800
+   }
+  },
+  "forced": {
+   "spd": {
+    "place": 5.35,
+    "n": 20
+   },
+   "hp": {
+    "place": 8,
+    "n": 20
+   },
+   "str": {
+    "place": 5.65,
+    "n": 20
+   },
+   "arm": {
+    "place": 5.75,
+    "n": 20
+   },
+   "thin": {
+    "place": 4.15,
+    "n": 20
+   }
+  },
+  "runaway": [
+   {
+    "earlyWins": 0,
+    "n": 113,
+    "place": 5.83,
+    "wonLobby": 10.6
+   },
+   {
+    "earlyWins": 0.5,
+    "n": 2,
+    "place": 3,
+    "wonLobby": 0
+   },
+   {
+    "earlyWins": 1,
+    "n": 277,
+    "place": 4.82,
+    "wonLobby": 8.7
+   },
+   {
+    "earlyWins": 1.5,
+    "n": 2,
+    "place": 6,
+    "wonLobby": 0
+   },
+   {
+    "earlyWins": 2,
+    "n": 295,
+    "place": 4.08,
+    "wonLobby": 15.3
+   },
+   {
+    "earlyWins": 2.5,
+    "n": 8,
+    "place": 4,
+    "wonLobby": 12.5
+   },
+   {
+    "earlyWins": 3,
+    "n": 103,
+    "place": 3.43,
+    "wonLobby": 17.5
+   }
+  ],
+  "cards": [
+   {
+    "id": "STOPHIT",
+    "fielded": 95,
+    "place": 3.81
+   },
+   {
+    "id": "MOMENTUM",
+    "fielded": 301,
+    "place": 3.85
+   },
+   {
+    "id": "HAYMAKER",
+    "fielded": 230,
+    "place": 4.06
+   },
+   {
+    "id": "WIND2",
+    "fielded": 297,
+    "place": 4.06
+   },
+   {
+    "id": "HEAVY",
+    "fielded": 67,
+    "place": 4.22
+   },
+   {
+    "id": "SKIN",
+    "fielded": 246,
+    "place": 4.3
+   },
+   {
+    "id": "WINDUP",
+    "fielded": 543,
+    "place": 4.33
+   },
+   {
+    "id": "QUICK",
+    "fielded": 359,
+    "place": 4.33
+   },
+   {
+    "id": "BARRAGE",
+    "fielded": 237,
+    "place": 4.35
+   },
+   {
+    "id": "FINISHER",
+    "fielded": 110,
+    "place": 4.39
+   },
+   {
+    "id": "TRIP",
+    "fielded": 396,
+    "place": 4.4
+   },
+   {
+    "id": "AMBUSH",
+    "fielded": 254,
+    "place": 4.44
+   },
+   {
+    "id": "RISING",
+    "fielded": 246,
+    "place": 4.46
+   },
+   {
+    "id": "BRACE",
+    "fielded": 406,
+    "place": 4.52
+   },
+   {
+    "id": "SPIKED",
+    "fielded": 198,
+    "place": 4.52
+   },
+   {
+    "id": "PARRY",
+    "fielded": 354,
+    "place": 4.53
+   },
+   {
+    "id": "BLOCK",
+    "fielded": 539,
+    "place": 4.56
+   },
+   {
+    "id": "JAB",
+    "fielded": 471,
+    "place": 4.56
+   },
+   {
+    "id": "WHIRL",
+    "fielded": 76,
+    "place": 4.64
+   },
+   {
+    "id": "CROSS",
+    "fielded": 347,
+    "place": 4.71
+   },
+   {
+    "id": "COUNTER",
+    "fielded": 249,
+    "place": 4.88
+   },
+   {
+    "id": "BREAK",
+    "fielded": 182,
+    "place": 4.91
+   },
+   {
+    "id": "FLURRY",
+    "fielded": 175,
+    "place": 5.1
+   }
+  ],
+  "statsTop4": {
+   "hp": 45.7,
+   "spd": 1.4,
+   "str": 2.1,
+   "arm": 2.2
+  },
+  "statsBottom4": {
+   "hp": 26.1,
+   "spd": 0.9,
+   "str": 1.6,
+   "arm": 1.5
+  },
+  "deckSizeByStyle": {
+   "heavy": 9.5,
+   "flurry": 9.6,
+   "guard": 9.4,
+   "trick": 9.6,
+   "tempo": 8.8,
+   "big": 9.8,
+   "open": 9.7
+  },
+  "placeByDeckSize": [
+   {
+    "size": "3-5",
+    "n": 20,
+    "place": 4.55
+   },
+   {
+    "size": "6-7",
+    "n": 51,
+    "place": 6.41
+   },
+   {
+    "size": "8-9",
+    "n": 91,
+    "place": 5.53
+   },
+   {
+    "size": "10-10",
+    "n": 638,
+    "place": 4.2
+   }
+  ],
+  "placeByDeckSizeAtRound7": [
+   {
+    "size": "3-5",
+    "n": 113,
+    "place": 3.61
+   },
+   {
+    "size": "6-7",
+    "n": 175,
+    "place": 4.26
+   },
+   {
+    "size": "8-9",
+    "n": 202,
+    "place": 4.58
+   },
+   {
+    "size": "10-10",
+    "n": 297,
+    "place": 4.77
+   }
+  ],
+  "deckSizeTop4": 9.7,
+  "deckSizeBottom4": 9.3,
+  "lobbyFights": {
+   "n": 27522,
+   "endedInBleed": 3.8,
+   "seconds": {
+    "p10": 12.05,
+    "median": 19.2,
+    "p90": 31.75
+   },
+   "randomOrderFlipsWinner": 32.8
+  }
+ }
+}
