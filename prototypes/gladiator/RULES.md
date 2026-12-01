@@ -4,7 +4,7 @@ Eight fighters, one lobby: you and seven bots. Each round you see who you fight 
 
 ### The fight
 
-- Each fighter plays the moves of his deck of six in order, looping; an empty slot is skipped. A move charges for its time, then lands. Nothing is random; you never choose the moment a move lands.
+- Each fighter plays the moves of his deck of six in order, looping; an empty slot plays Idle: 1 second of nothing. A move charges for its time, then lands. Nothing is random; you never choose the moment a move lands.
 - Time: a move takes its time × 100 / (100 + Speed).
 - A hit: the move's hit, plus Strength, doubled by Wind Up, times your gear percent. On the defender: Roll halves it, then Armour (× 100 / (100 + Armour)), then Last Stand, then Brace takes its part off; what is left comes off Shield, then Health.
 - Poison N for 5 seconds: the enemy loses N Health a second for 5 seconds. Doses add up while they last. Armour, Shield, Brace and Roll do nothing to it.
@@ -19,7 +19,7 @@ Eight fighters, one lobby: you and seven bots. Each round you see who you fight 
 
 ### Stats
 
-- Health starts at 75, the rest at 0. Each costs 4 gold a step, any number of times: +100 Health, +1 Strength, +10 Speed, +10 Armour. Health does not rise by itself.
+- Health starts at 200, the rest at 0. A step gives +30 Health, +1 Strength, +10 Speed or +10 Armour. The first step of a stat costs 2 gold and each further step of that stat costs 1 more. Health does not rise by itself.
 
 ### Gear
 
@@ -31,7 +31,7 @@ Eight fighters, one lobby: you and seven bots. Each round you see who you fight 
 - The deck has six slots: Punch, Kick and Guard, then three empty. The bench holds five.
 - A move leaves the deck only when another takes its slot: a replaced starting move is gone, a replaced bought move goes to the bench. Moves are sold from the bench, for half the gold paid for all the copies in them. Starting moves sell for nothing.
 - Copies are separate cards. Three copies of a move at the same rank merge at once into one card of the next rank, in the slot of the first of them. Three rank 2 make rank 3.
-- Rank 2 doubles the move's number, rank 3 doubles it again. Roll, Wind Up and Quick Feet have no number: their time halves at each rank.
+- Each rank multiplies the move's number by 1.5 (rank 2 ×1.5, rank 3 ×2.25). Roll, Wind Up and Quick Feet have no number: their time is divided by the same.
 - The order of the deck is free.
 
 ### Gold and the shop
@@ -44,7 +44,7 @@ Eight fighters, one lobby: you and seven bots. Each round you see who you fight 
 
 ### Lobby life
 
-- Everyone starts with 40. The loser loses 3, plus the round ÷ 1.5 rounded up, plus up to 10 by the share of Health the winner kept. A draw costs both the first two parts.
+- Everyone starts with 40. The loser loses the round number, plus up to 5 by the share of Health the winner kept. A draw costs both the round number.
 
 ### Moves
 

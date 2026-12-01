@@ -3,7 +3,7 @@
 // order a deck (an obvious order, then hill climbing over orders).
 import { MOVES, GEAR, DECK_SIZE, BENCH, REROLL, STEP_PRICE, STAT_KEYS, MERGE } from './data.js';
 import { fight, makeRng, fighterOf, fighterOfLast, alive, opponentOf, cardOf, deckCards, benchCards, canBuy, buy, sellMove, reroll, canReroll,
-  buyGear, canBuyGear, gearCost, buyStep, canStep, priceOf, num, moveTime, statsOf, heldOf, completesMerge, noSteps } from './engine.js';
+  buyGear, canBuyGear, gearCost, buyStep, canStep, stepPrice, priceOf, num, moveTime, statsOf, heldOf, completesMerge, noSteps } from './engine.js';
 
 // ------------------------------------------------------------------ styles
 // like: how much the style wants each move, stat step or piece of gear (0..6)
@@ -166,9 +166,9 @@ export function botTurn(L, seat, cfg = {}, rngSeed = 1) {
   for (let step = 0; step < 24; step++) {
     const opts = [];
     P.shop.forEach((id, i) => { if (id && !never.has(id) && canBuy(L, P, i)) for (const o of placeOpts(id, i)) if (canBuy(L, P, i, o.to)) opts.push(o); });
-    if (canStep(P)) for (const k of STAT_KEYS) if (!never.has(k) && (!cfg.only || cfg.only.includes(k))) {
+    for (const k of STAT_KEYS) if (canStep(P, k) && !never.has(k) && (!cfg.only || cfg.only.includes(k))) {
       const s2 = { ...P.steps, [k]: P.steps[k] + 1 };
-      opts.push({ t: 'step', k, gain: boost(style, k, val(cur.order, s2) - cur.v), price: STEP_PRICE });
+      opts.push({ t: 'step', k, gain: boost(style, k, val(cur.order, s2) - cur.v), price: stepPrice(P, k) });
     }
     for (const g of Object.keys(GEAR)) if (canBuyGear(P, g) && !never.has(g) && (!cfg.only || cfg.only.includes(g))) opts.push({ t: 'gear', id: g, gain: boost(style, g, val(cur.order, P.steps, g) - cur.v), price: gearCost(P, g) });
     const score = (o) => o.gain - 0.006 * o.price;

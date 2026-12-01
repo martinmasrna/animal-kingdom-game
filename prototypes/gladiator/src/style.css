@@ -629,3 +629,7 @@ body.dragging .sell span, body.selecting .sell span, body.dragging .sell .coin, 
 }
 .card.l .tm { padding-top: 12px; }
 @media (max-width: 700px) { .shop .card .tm { padding-top: 5px; } .shop .card .num { padding-top: 3px; } }
+/* an empty deck slot plays Idle: one second of nothing */
+.card.junk, .blk.junk { --k: var(--dead); --k2: var(--dead2); } .card.junk { opacity: .6; }
+.slotc.idle { display: grid; place-items: center; }
+.slotc.idle::after { content: "1.0 s"; font: 600 15px/1 var(--cond); color: var(--faint); }

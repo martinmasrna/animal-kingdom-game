@@ -1,7 +1,7 @@
 // Gladiator: the rules. The fight (exact, no randomness) and the lobby (gold, own bag of moves,
 // shop, copies that merge in threes, stats, gear, deck and bench, pairings, lobby life). Numbers live in data.js.
 import { MOVES, SOLD, STARTERS, RANK_MUL, MERGE, MAX_RANK, POISON_SECS, BRACE_HITS, ROLL_MUL, WINDUP_MUL, QUICK_MUL,
-  HEALTH_START, STEP_PRICE, STEP, GEAR, GEAR_PRICE, GEAR_SELL, GEAR_PCT, OPENER_SECS, ENDURANCE_SECS,
+  HEALTH_START, STEP_PRICE, STEP_PRICE_UP, STEP, GEAR, GEAR_PRICE, GEAR_SELL, GEAR_PCT, OPENER_SECS, ENDURANCE_SECS,
   BLEED_START, BLEED_STEP, GOLD, WIN_GOLD, SHOP_SIZE, REROLL, BAG_COPIES, DECK_SIZE, BENCH,
   SEATS, LOBBY_LIFE, LIFE_LOSS } from './data.js';
 
@@ -17,14 +17,14 @@ export function statsOf(steps) {
 }
 // a fighter for the fight: deck [{id, rank} | null], stats from steps, gear id or null
 export function fighterOf(deck, steps, gear) {
-  return { deck: deck.map(c => (c ? { id: c.id, rank: c.rank || 1 } : null)), ...statsOf(steps), gear: gear || null };
+  return { deck: deck.map(c => (c ? { id: c.id, rank: c.rank || 1 } : { id: 'IDLE', rank: 1 })), ...statsOf(steps), gear: gear || null };
 }
 
 // ------------------------------------------------------------------ one move, as numbers
 export const num = (id, key, rank) => (MOVES[id][key] || 0) * RANK_MUL[rank || 1];
 export function moveTime(id, rank, spd) {
   const m = MOVES[id];
-  const t = m.halves ? m.time / 2 ** ((rank || 1) - 1) : m.time;
+  const t = m.halves ? m.time / RANK_MUL[rank || 1] : m.time;
   return t * 100 / (100 + (spd || 0));
 }
 // one hit before the defender: the move's hit (Rising Strike: plus its growth for each earlier landing) plus Strength
@@ -33,7 +33,7 @@ export const afterArmour = (d, arm) => d * 100 / (100 + (arm || 0));
 const gearMul = (gear, t) => 1 + ((gear === 'OPENER' && t < OPENER_SECS - 1e-9) || (gear === 'ENDURANCE' && t >= ENDURANCE_SECS - 1e-9) ? GEAR_PCT / 100 : 0);
 
 // ------------------------------------------------------------------ the fight
-// Both decks loop on one clock, skipping empty slots. Poison drains continuously. From BLEED_START both
+// Both decks loop on one clock; an empty slot plays Idle. Poison drains continuously. From BLEED_START both
 // bleed a growing share of full Health every second. Returns
 // { winner: 0 | 1 | -1, hp, max, t, sd, stats: per side, log? }. Every log event carries both
 // fighters' state (st), so a replay can draw any moment from the last event.
@@ -319,8 +319,9 @@ export function reroll(L, P) { if (!canReroll(L, P)) return false; P.gold -= RER
 export function toggleLock(P) { P.locked = !P.locked; return true; }
 
 // ---- stats and gear
-export const canStep = (P) => P.gold >= STEP_PRICE;
-export function buyStep(P, k) { if (!canStep(P) || !(k in STEP)) return false; P.gold -= STEP_PRICE; P.steps[k]++; return true; }
+export const stepPrice = (P, k) => STEP_PRICE + STEP_PRICE_UP * (P.steps[k] || 0);
+export const canStep = (P, k) => P.gold >= stepPrice(P, k);
+export function buyStep(P, k) { if (!(k in STEP) || !canStep(P, k)) return false; P.gold -= stepPrice(P, k); P.steps[k]++; return true; }
 export const gearCost = (P, id) => GEAR_PRICE - (P.gear ? GEAR_SELL : 0);
 export const canBuyGear = (P, id) => P.gear !== id && P.gold >= gearCost(P, id);
 export function buyGear(P, id) { if (!canBuyGear(P, id)) return false; P.gold -= gearCost(P, id); P.gear = id; return true; }

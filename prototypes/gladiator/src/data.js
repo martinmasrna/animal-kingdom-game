@@ -11,6 +11,7 @@ export const MOVES = {
   PUNCH: mk('Punch', 'attack', 0, 1.0, { hit: 5, hits: 1 }),
   KICK: mk('Kick', 'attack', 0, 1.6, { hit: 9, hits: 1 }),
   GUARD: mk('Guard', 'defence', 0, 0.8, { shield: 5 }),
+  IDLE: mk('Idle', 'junk', 0, 1.0, {}),      // what an empty deck slot plays: one second of nothing
   JABS: mk('Jabs', 'attack', 2, 1.2, { hit: 4, hits: 3 }),
   RISING: mk('Rising Strike', 'attack', 2, 1.0, { hit: 6, hits: 1, grow: 3 }),
   STING: mk('Sting', 'attack', 4, 1.0, { poison: 3 }),
@@ -28,7 +29,7 @@ export const MOVES = {
 for (const [id, m] of Object.entries(MOVES)) m.id = id;
 export const STARTERS = ['PUNCH', 'KICK', 'GUARD'];
 export const SOLD = Object.keys(MOVES).filter(id => MOVES[id].price > 0);
-export const RANK_MUL = [0, 1, 2, 4];        // a rank doubles the move's number
+export const RANK_MUL = [0, 1, 1.5, 2.25];   // each rank multiplies the move's number by 1.5 (and divides the time of Roll, Wind Up, Quick Feet)
 export const MERGE = 3;                      // three copies of one rank merge into one of the next
 export const MAX_RANK = 3;
 export const POISON_SECS = 5;                // a dose of poison lasts this long
@@ -39,9 +40,9 @@ export const QUICK_MUL = 0.5;
 
 // ------------------------------------------------------------------ stats
 // A step costs STEP_PRICE gold and gives the stat this much. Health starts at HEALTH_START.
-export const HEALTH_START = 75;
-export const STEP_PRICE = 4;
-export const STEP = { hp: 100, str: 1, spd: 10, arm: 10 };
+export const HEALTH_START = 200;
+export const STEP_PRICE = 2, STEP_PRICE_UP = 1;   // a step costs 2, and 1 more each time that stat is bought
+export const STEP = { hp: 30, str: 1, spd: 10, arm: 10 };
 export const STAT_KEYS = ['hp', 'str', 'spd', 'arm'];
 
 // ------------------------------------------------------------------ gear: one slot, one piece
@@ -71,4 +72,4 @@ export const DECK_SIZE = 6, BENCH = 5;
 export const SEATS = 8;
 export const LOBBY_LIFE = 40;
 // lobby life the loser loses: base + the round / roundDiv (rounded up) + up to share x (winner's Health left / his full Health)
-export const LIFE_LOSS = { base: 3, roundDiv: 1.5, share: 10 };
+export const LIFE_LOSS = { base: 0, roundDiv: 1, share: 5 };

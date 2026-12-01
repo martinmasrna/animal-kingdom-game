@@ -3,7 +3,7 @@
 // log on one clock; every event carries both fighters' state.
 import { MOVES, GEAR, DECK_SIZE, BENCH, REROLL, LOBBY_LIFE, MERGE, STEP, STEP_PRICE, STAT_KEYS, GEAR_PRICE, BLEED_START, POISON_SECS, BRACE_HITS } from './data.js';
 import { fight, moveTime, hitBase, num, statsOf, newLobby, startRound, resolveRound, alive, opponentOf, cardOf, deckCards, benchCards,
-  canBuy, buy, sellMove, sellValue, moveTo, canReroll, reroll, toggleLock, canStep, buyStep, canBuyGear, buyGear, gearCost, priceOf, heldOf, completesMerge } from './engine.js';
+  canBuy, buy, sellMove, sellValue, moveTo, canReroll, reroll, toggleLock, canStep, buyStep, stepPrice, canBuyGear, buyGear, gearCost, priceOf, heldOf, completesMerge } from './engine.js';
 import { botTurn, BOT_STYLES } from './bot.js';
 
 const $ = (id) => document.getElementById(id);
@@ -465,7 +465,7 @@ ui.topRight = shopTop;
 // ------------------------------------------------------------------ the fighter panel: four stats with a step each, the gear slot with its three pieces
 function heroHTML() {
   const P = me(), st = statsOf(P.steps);
-  const stat = (k) => `<div class="srow s-${k}" id="st-${k}">${STAT_IC[k]}<b>${st[k]}</b><button class="step" data-step="${k}"${canStep(P) ? '' : ' disabled'}><span>+${STEP[k]}</span><span class="pr"><i class="coin s"></i>${STEP_PRICE}</span></button></div>`;
+  const stat = (k) => `<div class="srow s-${k}" id="st-${k}">${STAT_IC[k]}<b>${st[k]}</b><button class="step" data-step="${k}"${canStep(P, k) ? '' : ' disabled'}><span>+${STEP[k]}</span><span class="pr"><i class="coin s"></i>${stepPrice(P, k)}</span></button></div>`;
   const piece = (id) => {
     const worn = P.gear === id, cost = gearCost(P, id);
     return `<button class="gp${worn ? ' worn' : ''}" data-gear="${id}"${!worn && !canBuyGear(P, id) ? ' disabled' : ''}><span class="gi">${GEAR_IC[id]}</span><span class="gt"><b>${esc(GEAR[id].name)}</b><span>${GEAR_TX[id]}</span></span>${worn ? '' : `<span class="pr"><i class="coin s"></i>${cost}</span>`}</button>`;
@@ -506,7 +506,7 @@ function shopHTML() {
     return moveHTML(id, { rank: 1, str: st.str, spd: st.spd, held, add: held ? 1 : 0, tag: 'button', price: priceOf(id),
       cls: 'offer' + (canBuy(L, P, i) ? '' : ' cant') + (done ? ' completes' : held ? ' own' : ''), attrs: `data-i="${i}"` });
   }).join('');
-  const deckRow = deck.map((c, i) => (c ? own(c, 'deck', i) : `<div class="slotc" data-i="${i}"></div>`)).join('');
+  const deckRow = deck.map((c, i) => (c ? own(c, 'deck', i) : `<div class="slotc idle" data-i="${i}"></div>`)).join('');
   const benchRow = Array.from({ length: BENCH }, (_, i) => (bench[i] ? own(bench[i], 'bench', i) : `<div class="slotc" data-i="${i}"></div>`)).join('');
   const look = G.look == null ? opponentOf(L, 0) : G.look;
   return `<div class="shop">
