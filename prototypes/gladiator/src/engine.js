@@ -2,10 +2,11 @@
 // shop, copies that merge in threes, stats, gear, deck and bench, pairings, lobby life). Numbers live in data.js.
 import { MOVES, SOLD, STARTERS, RANK_MUL, MERGE, MAX_RANK, POISON_SECS, BRACE_HITS, ROLL_MUL, WINDUP_MUL, QUICK_MUL,
   HEALTH_START, HEALTH_ROUND, STEP_PRICE, STEP_PRICE_UP, STEP, GEAR, GEAR_PRICE, GEAR_SELL, GEAR_PCT, OPENER_SECS, ENDURANCE_SECS,
-  BLEED_START, BLEED_STEP, GOLD, WIN_GOLD, SHOP_SIZE, REROLL, BAG_COPIES, DECK_SIZE, BENCH,
+  BLEED_START, BLEED_STEP, GOLD_START, GOLD_UP, GOLD_CAP, INTEREST_PER, INTEREST_CAP, WIN_GOLD, SHOP_SIZE, REROLL, BAG_COPIES, DECK_SIZE, BENCH,
   SEATS, LOBBY_LIFE, LIFE_LOSS } from './data.js';
 
-export const incomeOf = (wonLast) => GOLD + (wonLast ? WIN_GOLD : 0);
+export const interestOf = (gold) => Math.min(INTEREST_CAP, Math.floor(gold / INTEREST_PER));
+export const incomeOf = (round, wonLast, gold) => Math.min(GOLD_CAP, GOLD_START + GOLD_UP * (round - 1)) + (wonLast ? WIN_GOLD : 0) + interestOf(gold);
 export const copiesIn = (rank) => MERGE ** (rank - 1);       // bought copies one card of this rank holds
 
 // ------------------------------------------------------------------ stats
@@ -211,7 +212,7 @@ export function startRound(L) {
   L.round++; setRound(L.round);
   const rng = lrng(L), A = alive(L);
   for (const P of A) {
-    P.income = incomeOf(P.wonLast); P.gold += P.income; P.rerolls = 0; P.merged = [];
+    P.income = incomeOf(L.round, P.wonLast, P.gold); P.gold += P.income; P.rerolls = 0; P.merged = [];
     if (P.locked && P.shop.length) P.locked = false;     // the lock held these offers for this round
     else { returnShop(P); drawShop(L, P); }
   }

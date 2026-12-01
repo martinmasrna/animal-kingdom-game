@@ -19,7 +19,7 @@ Eight fighters, one lobby: you and seven bots. Each round you see who you fight 
 
 ### Stats
 
-- Health is 150 in round 1 and rises by 40 every round for everyone; the other stats start at 0. A step gives +30 Health, +1 Strength, +3 Speed or +6 Armour. The first step of a stat costs 5 gold and each further step of that stat costs 1 more.
+- Health is 100 in round 1 and rises by 30 every round for everyone; the other stats start at 0. A step gives +30 Health, +1 Strength, +3 Speed or +6 Armour. The first step of a stat costs 5 gold and each further step of that stat costs 1 more.
 
 ### Gear
 
@@ -36,8 +36,8 @@ Eight fighters, one lobby: you and seven bots. Each round you see who you fight 
 
 ### Gold and the shop
 
-- 10 gold each round, +2 if you won your last fight. Gold is kept.
-- Five offers from all thirteen moves. Reroll: 2 gold. The lock holds the offers you have for the next round.
+- 3 gold in round 1 and 1 more each round, up to 10. +1 if you won your last fight. Gold is kept, and every 5 gold you hold when the round starts pays 1 more, up to 3.
+- Five offers from all thirteen moves. Reroll: 1 gold. The lock holds the offers you have for the next round.
 - Your offers come from your own bag: 12 copies of each move. Copies you hold are out of it; offers you pass on and moves you sell go back.
 - Scouting: open any fighter for his last fielded moves (not their order), stats, gear, life and results.
 - With an odd number left, one fighter fights the last fallen fighter's last build; losing to it costs life, beating it gives nothing.
