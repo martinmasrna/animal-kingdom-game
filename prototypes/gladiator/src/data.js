@@ -41,8 +41,8 @@ export const QUICK_MUL = 0.5;
 // ------------------------------------------------------------------ stats
 // A step costs STEP_PRICE gold and gives the stat this much. Health starts at HEALTH_START.
 export const HEALTH_START = 150, HEALTH_ROUND = 40;   // Health in round r: 150 + 40 (r - 1), the same for everyone, plus bought steps
-export const STEP_PRICE = 2, STEP_PRICE_UP = 1;   // a step costs 2, and 1 more each time that stat is bought
-export const STEP = { hp: 30, str: 1, spd: 5, arm: 6 };
+export const STEP_PRICE = 5, STEP_PRICE_UP = 1;   // a step costs 5, and 1 more each time that stat is bought
+export const STEP = { hp: 30, str: 1, spd: 3, arm: 6 };
 export const STAT_KEYS = ['hp', 'str', 'spd', 'arm'];
 
 // ------------------------------------------------------------------ gear: one slot, one piece

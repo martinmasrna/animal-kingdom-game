@@ -19,7 +19,7 @@ Eight fighters, one lobby: you and seven bots. Each round you see who you fight 
 
 ### Stats
 
-- Health is 150 in round 1 and rises by 40 every round for everyone; the other stats start at 0. A step gives +30 Health, +1 Strength, +5 Speed or +6 Armour. The first step of a stat costs 2 gold and each further step of that stat costs 1 more.
+- Health is 150 in round 1 and rises by 40 every round for everyone; the other stats start at 0. A step gives +30 Health, +1 Strength, +3 Speed or +6 Armour. The first step of a stat costs 5 gold and each further step of that stat costs 1 more.
 
 ### Gear
 

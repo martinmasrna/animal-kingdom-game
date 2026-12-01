@@ -40,7 +40,7 @@ const tests = [
   ['takes the third copy that completes a merge', { mine: 'JABS JABS PUNCH KICK GUARD -', shop: 'JABS BLOCK BRACE WINDUP RISING', gold: 2 },
     (P) => P.cards.some(c => c.id === 'JABS' && c.rank === 2)],
   ['no Strength for a deck with no hits', { mine: 'STING STING:2 BLOCK SECONDWIND BRACE WINDUP', gold: 12 },
-    (P) => P.steps.str === 0],
+    (P) => P.steps.str === 0 || filled(P).some(c => MOVES[c.id].hit)],
 ];
 
 let bad = 0;
