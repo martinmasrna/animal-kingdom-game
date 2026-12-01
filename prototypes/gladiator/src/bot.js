@@ -172,13 +172,14 @@ export function botTurn(L, seat, cfg = {}, rngSeed = 1) {
       opts.push({ t: 'step', k, gain: boost(style, k, val(cur.order, s2) - cur.v), price: stepPrice(P, k) });
     }
     for (const g of Object.keys(GEAR)) if (canBuyGear(P, g) && !never.has(g) && (!cfg.only || cfg.only.includes(g))) opts.push({ t: 'gear', id: g, gain: boost(style, g, val(cur.order, P.steps, g) - cur.v), price: gearCost(P, g) });
-    const lost = (price) => (cfg.spend ? 0 : interestOf(P.gold) - interestOf(P.gold - price));   // interest given up next round
+    const reserve = cfg.reserve != null && P.life >= 12 ? cfg.reserve : 0;                        // gold it will not go below (a set policy, for economy runs)
+    const lost = (price) => (cfg.spend || cfg.reserve != null ? 0 : interestOf(P.gold) - interestOf(P.gold - price));   // interest given up next round
     const score = (o) => o.gain - 0.006 * (o.price + 2 * lost(o.price));
     opts.sort((a, b) => score(b) - score(a));
-    const top = opts.find(o => o.gain > (o.t === 'buy' && ANSWERS.has(o.id) && !o.merge ? 0.08 : 0.01) + 0.012 * lost(o.price));
+    const top = opts.find(o => (o.merge || P.gold - o.price >= reserve) && o.gain > (o.t === 'buy' && ANSWERS.has(o.id) && !o.merge ? 0.08 : 0.01) + 0.012 * lost(o.price));
     if (top) { apply(top); continue; }
     // nothing worth it: reroll a few times while gold is left over
-    if (canReroll(L, P) && P.gold >= REROLL + 2 && !lost(REROLL) && P.rerolls < 2 + (effort > 1 ? 2 : 0)) { reroll(L, P); log.push('reroll'); continue; }
+    if (canReroll(L, P) && P.gold >= REROLL + 2 && P.gold - REROLL >= reserve && !lost(REROLL) && P.rerolls < 2 + (effort > 1 ? 2 : 0) + (P.cards.some(c => heldOf(P, c.id, c.rank).length === MERGE - 1) ? 3 : 0)) { reroll(L, P); log.push('reroll'); continue; }
     break;
   }
   function apply(o) {

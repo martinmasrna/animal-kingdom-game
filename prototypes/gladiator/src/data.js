@@ -6,7 +6,9 @@
 // price 0: a starting move (free, never in the shop, sold for nothing).
 // The numbers a rank doubles: hit, grow, poison, shield, brace, heal, armour, spd, str.
 // Roll, Wind Up and Quick Feet have no number: their time halves at each rank (halves: true).
-const mk = (name, kind, price, time, more = {}) => ({ name, kind, price, time, ...more });
+// E: numbers of the economy overridden for a bot run (node only): ECON='{"PRICE":3}' node econ.mjs
+const E = (typeof process !== 'undefined' && process.env && process.env.ECON) ? JSON.parse(process.env.ECON) : {};
+const mk = (name, kind, price, time, more = {}) => ({ name, kind, price: price && E.PRICE ? E.PRICE : price, time, ...more });
 export const MOVES = {
   PUNCH: mk('Punch', 'attack', 0, 1.0, { hit: 5, hits: 1 }),
   KICK: mk('Kick', 'attack', 0, 1.6, { hit: 9, hits: 1 }),
@@ -41,7 +43,7 @@ export const QUICK_MUL = 0.5;
 // ------------------------------------------------------------------ stats
 // A step costs STEP_PRICE gold and gives the stat this much. Health starts at HEALTH_START.
 export const HEALTH_START = 100, HEALTH_ROUND = 30;   // Health in round r: 100 + 30 (r - 1), the same for everyone, plus bought steps
-export const STEP_PRICE = 5, STEP_PRICE_UP = 1;   // a step costs 5, and 1 more each time that stat is bought
+export const STEP_PRICE = E.STEP_PRICE ?? 5, STEP_PRICE_UP = E.STEP_PRICE_UP ?? 1;   // a step costs 5, and 1 more each time that stat is bought
 export const STEP = { hp: 30, str: 1, spd: 3, arm: 6 };
 export const STAT_KEYS = ['hp', 'str', 'spd', 'arm'];
 
@@ -62,10 +64,11 @@ export const BLEED_START = 40;                               // from this second
 export const BLEED_STEP = 0.01;                              // share of full Health: 1%, then 2%, 3%... every second
 
 // ------------------------------------------------------------------ the round and the shop
-export const GOLD_START = 3, GOLD_UP = 1, GOLD_CAP = 10;      // income: 3 in round 1, one more each round, up to 10
-export const WIN_GOLD = 1;                                   // plus this if you won your last fight
-export const INTEREST_PER = 5, INTEREST_CAP = 3;             // plus 1 for every 5 gold held, up to 3
-export const SHOP_SIZE = 5, REROLL = 1;
+export const GOLD_START = E.GOLD_START ?? 3, GOLD_UP = E.GOLD_UP ?? 1, GOLD_CAP = E.GOLD_CAP ?? 10;      // income: 3 in round 1, one more each round, up to 10
+export const WIN_GOLD = E.WIN_GOLD ?? 1;                                   // plus this if you won your last fight
+export const INTEREST_PER = E.INTEREST_PER ?? 5, INTEREST_CAP = E.INTEREST_CAP ?? 3;             // plus 1 for every 5 gold held, up to 3
+export const SHOP_SIZE = 5, REROLL = E.REROLL ?? 1;
+export const SELL = E.SELL ?? 'half';                         // gold back per copy sold, or 'half' of what was paid
 export const BAG_COPIES = 12;                                // copies of each move in a player's own bag
 export const DECK_SIZE = 6, BENCH = 5;
 

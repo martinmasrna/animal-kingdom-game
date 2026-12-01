@@ -2,7 +2,7 @@
 // shop, copies that merge in threes, stats, gear, deck and bench, pairings, lobby life). Numbers live in data.js.
 import { MOVES, SOLD, STARTERS, RANK_MUL, MERGE, MAX_RANK, POISON_SECS, BRACE_HITS, ROLL_MUL, WINDUP_MUL, QUICK_MUL,
   HEALTH_START, HEALTH_ROUND, STEP_PRICE, STEP_PRICE_UP, STEP, GEAR, GEAR_PRICE, GEAR_SELL, GEAR_PCT, OPENER_SECS, ENDURANCE_SECS,
-  BLEED_START, BLEED_STEP, GOLD_START, GOLD_UP, GOLD_CAP, INTEREST_PER, INTEREST_CAP, WIN_GOLD, SHOP_SIZE, REROLL, BAG_COPIES, DECK_SIZE, BENCH,
+  BLEED_START, BLEED_STEP, GOLD_START, GOLD_UP, GOLD_CAP, INTEREST_PER, INTEREST_CAP, WIN_GOLD, SELL, SHOP_SIZE, REROLL, BAG_COPIES, DECK_SIZE, BENCH,
   SEATS, LOBBY_LIFE, LIFE_LOSS } from './data.js';
 
 export const interestOf = (gold) => Math.min(INTEREST_CAP, Math.floor(gold / INTEREST_PER));
@@ -285,7 +285,7 @@ export function buy(L, P, i, to) {
   if (P.cards.length < before) { const m = cardOf(P, P.merged.at(-1)); return m; }
   return c;
 }
-export const sellValue = (c) => Math.floor(c.paid / 2);
+export const sellValue = (c) => (!MOVES[c.id].price ? 0 : SELL === 'half' ? Math.floor(c.paid / 2) : SELL * copiesIn(c.rank));
 export function sellMove(L, P, uid) {
   const k = P.bench.indexOf(uid); if (k < 0) return false;          // moves are sold from the bench
   const c = cardOf(P, uid);
