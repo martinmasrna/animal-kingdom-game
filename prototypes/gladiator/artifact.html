@@ -1,0 +1,1962 @@
+<title>Gladiator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Gladiator. One screen at a time: the fighter and the shop, the fight, results, end. Plain shapes, system type. */
+:root {
+  --bg: #0e1117; --bg2: #151a22; --panel: #1a202a; --panel2: #212836; --line: #2a3240; --line2: #384354;
+  --ink: #e8ecf1; --ink2: #b9c2cf; --dim: #7d8898; --faint: #4a5464;
+  --hit: #e4683f; --hit2: #8c3518; --guard: #4b8fe2; --guard2: #1f4f8f; --trick: #a879ec; --trick2: #4f2f86; --poison: #5fc44f; --poison2: #24611c; --dead: #6b7280; --dead2: #3a404b;
+  --me: #3fd0cf; --me2: #1b7f86; --him: #b383f2; --him2: #5f3c99;
+  --gold: #f2c14e; --gold2: #a8761a; --hp: #5fd38a; --red: #ff5a4f; --heal: #6ff0a0;
+  --cw: 116px; --ch: 150px;          /* a card in the shop and deck */
+  --sw: 66px; --sh: 84px;            /* a card in a fight's deck row */
+  --lw: 232px; --lh: 296px;          /* the card being played */
+  --cond: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", "Helvetica Neue", system-ui, sans-serif;
+  --text: -apple-system, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
+body { font: 14px/1.3 var(--text); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+body { background: radial-gradient(ellipse 90% 70% at 50% 45%, #1a2130 0%, var(--bg) 70%); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+button:disabled { cursor: default; }
+svg { display: block; }
+
+#app { position: relative; height: 100%; display: flex; flex-direction: column; max-width: 1512px; margin: 0 auto;
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0); }
+#top { flex: 0 0 auto; height: 56px; display: flex; align-items: center; gap: 14px; padding: 0 16px; }
+#screen { flex: 1 1 auto; min-height: 0; position: relative; }
+
+/* ---------------------------------------------------------------- small pieces */
+.ibtn { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--line); color: var(--ink2); }
+.ibtn:hover:not(:disabled) { border-color: var(--line2); color: var(--ink); }
+.ibtn.on { background: var(--panel2); border-color: var(--ink2); color: var(--ink); }
+.ibtn svg { width: 18px; height: 18px; }
+.coins { display: inline-flex; align-items: center; gap: 6px; font: 700 22px/1 var(--cond); color: var(--gold); }
+.coin { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe08a, var(--gold) 45%, var(--gold2)); box-shadow: inset 0 0 0 2px rgba(120,80,0,.35); flex: 0 0 auto; }
+.coin.s { width: 13px; height: 13px; }
+.spacer { flex: 1; }
+
+/* the big action button */
+.go { min-width: 150px; height: 52px; padding: 0 28px; border-radius: 14px; font: 700 22px/1 var(--cond); letter-spacing: .06em; text-transform: uppercase;
+  background: linear-gradient(180deg, #f6cf62, #d99a22); color: #2a1800; box-shadow: 0 4px 0 #8c5c0c, 0 8px 18px rgba(0,0,0,.4); display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.go:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #8c5c0c, 0 4px 10px rgba(0,0,0,.4); }
+.go:disabled { background: #3a414d; color: #707a89; box-shadow: 0 4px 0 #262b33; }
+.go svg { width: 22px; height: 22px; }
+
+/* ---------------------------------------------------------------- cards */
+.card { position: relative; width: var(--cw); height: var(--ch); border-radius: 12px; flex: 0 0 auto; text-align: left; overflow: hidden;
+  background: linear-gradient(170deg, var(--k2) 0%, #1b212b 46%); border: 1px solid rgba(255,255,255,.09);
+  box-shadow: 0 3px 10px rgba(0,0,0,.45); display: flex; flex-direction: column; color: var(--ink); }
+.card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--k); }
+.card.hit { --k: var(--hit); --k2: var(--hit2); } .card.guard { --k: var(--guard); --k2: var(--guard2); }
+.card.trick { --k: var(--trick); --k2: var(--trick2); } .card.dead { --k: var(--dead); --k2: var(--dead2); }
+.card .nm, .card .tx { flex: 0 0 auto; }
+.card .nm { font: 700 19px/1 var(--cond); padding: 13px 9px 0; letter-spacing: .01em; }
+.card .tm { position: absolute; top: 10px; right: 8px; display: flex; align-items: center; gap: 3px; font: 600 15px/1 var(--cond); color: var(--ink2); }
+.card .tm svg { width: 15px; height: 15px; }
+.card .nm { padding-right: 46px; }
+.card .tx { padding: 7px 9px 0; font-size: 12.5px; line-height: 1.3; color: #d3dae4; }
+.card .tx b { color: #fff; font-weight: 700; }
+.card.star { border: 2px solid var(--gold); box-shadow: 0 0 0 1px rgba(0,0,0,.5), 0 0 14px rgba(242,193,78,.28), 0 3px 10px rgba(0,0,0,.45); }
+.card .st { position: absolute; bottom: 7px; right: 8px; color: var(--gold); font: 700 15px/1 var(--cond); }
+.card.star .tx { padding-right: 20px; }
+.card .pr { position: absolute; bottom: 9px; right: 9px; display: flex; align-items: center; gap: 4px; font: 700 18px/1 var(--cond); color: var(--gold); }
+.card.back { background: repeating-linear-gradient(135deg, #262d3a 0 6px, #20262f 6px 12px); border-color: rgba(255,255,255,.08); }
+.card.back::before { background: var(--him); opacity: .6; }
+
+/* the small card of a fight's deck row: name and time */
+.card.s { width: var(--sw); height: var(--sh); border-radius: 8px; }
+.card.s::before { height: 4px; }
+.card.s .nm { font-size: 14px; line-height: .98; padding: 9px 5px 0; }
+.card.s .tm { top: auto; bottom: 6px; right: auto; left: 5px; font-size: 13px; }
+.card.s .tm svg { width: 12px; height: 12px; }
+.card.s .st { bottom: 5px; right: 5px; font-size: 13px; }
+/* the card being played */
+.card.l { width: var(--lw); height: var(--lh); border-radius: 16px; }
+.card.l::before { height: 7px; }
+.card.l .nm { font-size: 32px; padding: 20px 14px 0; padding-right: 70px; }
+.card.l .tm { top: 16px; right: 12px; font-size: 20px; } .card.l .tm svg { width: 19px; height: 19px; }
+.card.l .tx { font-size: 17px; line-height: 1.32; padding: 12px 14px 0; }
+.card.l .st { font-size: 20px; bottom: 10px; right: 12px; }
+
+/* ---------------------------------------------------------------- the fight */
+.fv { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; padding: 0 16px 12px; column-gap: 24px; }
+.fv .ftr { grid-row: 1; display: flex; align-items: center; gap: 14px; padding: 4px 0 8px; }
+.fv .ftr.s1 { flex-direction: row-reverse; }
+.tok { position: relative; width: 64px; height: 64px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2)); box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 6px 14px rgba(0,0,0,.5); }
+.tok svg { width: 56%; height: 56%; fill: rgba(255,255,255,.92); }
+.tok.hurt { animation: shake .32s; }
+@keyframes shake { 20% { transform: translateX(-6px) rotate(-3deg); } 45% { transform: translateX(5px) rotate(2deg); } 70% { transform: translateX(-3px); } }
+.tok.threat { box-shadow: 0 0 0 4px var(--red), 0 0 26px rgba(255,90,79,.7), 0 6px 14px rgba(0,0,0,.5); }
+.card.l.soon { box-shadow: 0 0 0 3px #fff, 0 0 30px color-mix(in srgb, var(--k) 70%, transparent); }
+.tok.lost { filter: grayscale(.9) brightness(.55); }
+.tok.won { box-shadow: 0 0 0 3px var(--gold), 0 0 28px rgba(242,193,78,.6), 0 6px 14px rgba(0,0,0,.5); }
+.hpw { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.s1 .hpw { align-items: flex-end; }
+.hpbar { position: relative; width: 100%; height: 22px; border-radius: 11px; background: #0a0d12; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); overflow: hidden; }
+.hpbar i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 11px; transition: width .25s ease-out; }
+.hpbar i.ghost { background: #ff8a70; transition: width .7s .25s ease-in; }
+.hpbar i.fill { background: linear-gradient(180deg, var(--c1), var(--c2)); }
+.s1 .hpbar i { left: auto; right: 0; }
+.hpbar b { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 10px; font: 700 18px/1 var(--cond); text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+.s0 .hpbar b { left: 0; } .s1 .hpbar b { right: 0; }
+.chips { display: flex; gap: 6px; min-height: 26px; align-items: center; }
+.s1 .chips { flex-direction: row-reverse; }
+.chip { display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 8px 0 5px; border-radius: 13px; background: var(--panel2); border: 1px solid var(--line); font: 700 16px/1 var(--cond); color: var(--ink2); position: relative; overflow: hidden; }
+.chip svg { width: 16px; height: 16px; fill: currentColor; }
+.chip.guard { color: #cfe2ff; background: #1d3a63; border-color: #4b8fe2; }
+.chip.brace { color: #cfe2ff; border-color: #34567f; }
+.chip.brace i { position: absolute; left: 0; bottom: 0; height: 3px; background: #4b8fe2; }
+.chip.pop { animation: pop .35s; }
+@keyframes pop { 40% { transform: scale(1.35); } }
+.chip.gone { animation: gone .35s forwards; }
+@keyframes gone { to { transform: scale(.3); opacity: 0; } }
+
+.fv .mid { grid-row: 2; grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto 56px auto 150px auto 56px auto 1fr; align-items: center; min-height: 0; }
+.tok.big { width: 136px; height: 136px; box-shadow: 0 0 0 4px rgba(255,255,255,.9), 0 10px 24px rgba(0,0,0,.55); }
+.tok.big.s0 { grid-column: 2; } .tok.big.s1 { grid-column: 8; }
+.tok.big.guarded { box-shadow: 0 0 0 4px rgba(255,255,255,.9), 0 0 0 10px rgba(75,143,226,.85), 0 10px 24px rgba(0,0,0,.55); }
+.tok.big.guarded.threat { box-shadow: 0 0 0 4px var(--red), 0 0 0 10px rgba(75,143,226,.85), 0 0 34px rgba(255,90,79,.6); }
+.tok.big.threat { box-shadow: 0 0 0 4px var(--red), 0 0 34px rgba(255,90,79,.75), 0 10px 24px rgba(0,0,0,.55); }
+.tok.big.won { box-shadow: 0 0 0 4px var(--gold), 0 0 40px rgba(242,193,78,.7), 0 10px 24px rgba(0,0,0,.5); }
+.tok.mini { display: none; }
+.slot { position: relative; width: var(--lw); height: var(--lh); }
+.slot.s0 { grid-column: 4; } .slot.s1 { grid-column: 6; }
+.slot .card.l { position: absolute; inset: 0; }
+.slot .card.l.enter { animation: enter .22s ease-out; }
+@keyframes enter { from { transform: translateY(14px) scale(.92); opacity: 0; } }
+.slot.s0 .card.l.land { animation: landR .28s ease-out; } .slot.s1 .card.l.land { animation: landL .28s ease-out; }
+@keyframes landR { 45% { transform: translateX(54px) scale(1.06); } }
+@keyframes landL { 45% { transform: translateX(-54px) scale(1.06); } }
+.slot .card.l.cancel { animation: cancel .4s forwards; }
+@keyframes cancel { 30% { transform: rotate(-4deg) scale(.96); filter: grayscale(1); } to { transform: translateY(30px) rotate(8deg) scale(.8); opacity: 0; filter: grayscale(1); } }
+.pie { position: absolute; left: 50%; bottom: 26px; width: 96px; height: 96px; transform: translateX(-50%); color: var(--k); }
+.pie circle { fill: none; stroke-width: 9; }
+.pie .bg { stroke: rgba(0,0,0,.35); }
+.pie .fg { stroke: currentColor; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.card.dead .pie { color: #9aa1ab; }
+.charge { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--k) 45%, transparent), transparent); pointer-events: none; }
+.chargebar { position: absolute; left: 12px; right: 12px; bottom: -14px; height: 6px; border-radius: 3px; background: #0a0d12; overflow: hidden; }
+.chargebar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--k, #fff); }
+.mulb { position: absolute; top: 42%; left: -24px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; z-index: 2;
+  background: var(--trick); color: #04261a; font: 700 22px/1 var(--cond); box-shadow: 0 0 0 3px rgba(255,255,255,.9); }
+.mulb.f { background: #e8ecf1; }
+.fv .side-tag { display: none; }
+.clash { grid-column: 5; position: relative; height: 100%; }
+.burst { position: absolute; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,.95) 0 12%, rgba(255,170,90,.55) 30%, transparent 62%); animation: burst .35s ease-out forwards; }
+.burst.shd { background: radial-gradient(circle, rgba(220,235,255,.95) 0 12%, rgba(75,143,226,.6) 32%, transparent 62%); }
+@keyframes burst { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+
+/* the track: what lands when, both fighters on one clock */
+.track { grid-row: 3; grid-column: 1 / -1; position: relative; height: 92px; margin: 14px 0 6px; border-radius: 12px; background: rgba(0,0,0,.25); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); overflow: hidden; }
+.lane { position: absolute; left: 0; right: 0; height: 36px; }
+.lane.s0 { top: 8px; } .lane.s1 { bottom: 8px; }
+.lane .in { position: absolute; top: 0; bottom: 0; left: 0; will-change: transform; }
+.blk { position: absolute; top: 0; bottom: 0; border-radius: 7px; padding: 0 7px; display: flex; align-items: center; overflow: hidden; white-space: nowrap;
+  background: var(--k2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 70%, transparent), inset 4px 0 0 var(--k); font: 600 15px/1 var(--cond); color: #eef2f6; }
+.blk.hit { --k: var(--hit); --k2: #5a2814; } .blk.guard { --k: var(--guard); --k2: #183559; } .blk.trick { --k: var(--trick); --k2: #134a37; } .blk.dead { --k: var(--dead); --k2: #2f343d; }
+.blk.unk { --k: var(--faint); background: repeating-linear-gradient(135deg, #222833 0 5px, #1a1f28 5px 10px); color: var(--dim); }
+.blk.past { opacity: .35; }
+.blk.star { box-shadow: inset 0 0 0 2px var(--gold), inset 5px 0 0 var(--k); }
+.nowline { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 10px rgba(255,255,255,.6); left: 0; }
+.lane { background: linear-gradient(90deg, color-mix(in srgb, var(--c1) 22%, transparent), transparent 40%); border-radius: 8px; }
+.pips { display: none; }
+
+.fv .row { grid-row: 4; display: flex; gap: 6px; align-items: flex-end; min-height: calc(var(--sh) + 14px); padding-top: 12px; }
+.fv .row.s1 { justify-content: flex-end; }
+.row .card.s { transition: transform .18s, opacity .18s; flex: 0 1 var(--sw); min-width: 26px; }
+.fv .row { min-width: 0; }
+.fv .row.tight .card.s .nm { font-size: 12px; padding: 8px 4px 0; }
+.fv .row.tight .card.s .tm { font-size: 11px; left: 4px; } .fv .row.tight .card.s .tm svg { width: 10px; height: 10px; }
+.row .card.s.now { transform: translateY(-10px); box-shadow: 0 0 0 2px #fff, 0 6px 14px rgba(0,0,0,.5); }
+.row .card.s.ins { animation: ins .4s ease-out; }
+@keyframes ins { from { transform: translateY(-40px) scale(.6); opacity: 0; } }
+
+.float { position: fixed; pointer-events: none; font: 700 38px/1 var(--cond); color: #fff; text-shadow: 0 0 10px rgba(255,60,40,.95), 0 0 3px #c62d1c, 0 2px 0 #000, 0 3px 8px rgba(0,0,0,.9); animation: float 1s ease-out forwards; z-index: 20; white-space: nowrap; }
+.float.huge { font-size: 56px; } .float.heal { color: #eafff1; text-shadow: 0 0 10px rgba(60,220,120,.95), 0 2px 0 #000; } .float.shd { color: #e6f0ff; text-shadow: 0 0 10px rgba(75,143,226,.95), 0 2px 0 #000; font-size: 28px; } .float.small { font-size: 28px; } .float.bleed { font-size: 26px; }
+@keyframes float { from { transform: translate(-50%, 0); opacity: 1; } 70% { opacity: 1; } to { transform: translate(-50%, -54px); opacity: 0; } }
+
+.speed { display: flex; gap: 6px; }
+.fv .bleedv { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 120px rgba(255,60,40,.35); opacity: 0; }
+.fv .bleedv.on { animation: bleedv .6s ease-out; }
+@keyframes bleedv { 30% { opacity: 1; } }
+
+/* ---------------------------------------------------------------- overlays */
+.overlay { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(5,7,10,.72); padding: 16px; }
+.overlay.show { display: flex; }
+.sheet { background: var(--bg2); border: 1px solid var(--line); border-radius: 16px; padding: 20px 26px; max-width: 1180px; width: 100%; max-height: 100%; overflow: auto; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+#rules .sheet { columns: 4 300px; column-gap: 24px; font-size: 12.5px; line-height: 1.36; color: var(--ink2); max-width: 1480px; padding: 16px 22px; }
+#rules h2 { column-span: all; margin: 0 0 8px; font: 700 26px/1 var(--cond); color: var(--ink); }
+#rules h3 { margin: 10px 0 4px; font: 700 17px/1.1 var(--cond); color: var(--ink); break-after: avoid-column; }
+#rules p, #rules ul { margin: 0 0 6px; } #rules ul { padding-left: 16px; } #rules li { margin: 0 0 2px; }
+#rules table { border-collapse: collapse; width: 100%; font-size: 11.5px; line-height: 1.25; margin-bottom: 6px; }
+#rules td, #rules th { text-align: left; padding: 2px 3px; border-bottom: 1px solid var(--line); vertical-align: top; }
+#rules td:first-child { font-weight: 600; color: var(--ink); white-space: nowrap; }
+#rules th { color: var(--ink); }
+#rules b { color: var(--ink); }
+
+/* ---------------------------------------------------------------- phone, upright */
+@media (max-width: 700px) {
+  :root { --cw: 104px; --ch: 140px; --sw: 50px; --sh: 66px; --lw: 168px; --lh: 268px; }
+  .pie { width: 74px; height: 74px; bottom: 16px; }
+  .fv .tok.big { display: none; } .fv .tok.mini { display: grid; }
+  .fv .row .card { display: none; }
+  .pips { display: flex; gap: 4px; width: 100%; } .pips i { flex: 1; max-width: 30px; height: 12px; border-radius: 3px; background: var(--k); opacity: .75; }
+  .pips i.hit { --k: var(--hit); } .pips i.guard { --k: var(--guard); } .pips i.trick { --k: var(--trick); } .pips i.dead { --k: var(--dead); } .pips i.unk { --k: #3a4250; }
+  .pips i.now { opacity: 1; box-shadow: 0 0 0 2px #fff; }
+  .lane.s1 { top: 7px; bottom: auto; } .lane.s0 { top: auto; bottom: 7px; }
+  #top { height: 50px; padding: 0 10px; gap: 8px; }
+  .fv { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; padding: 0 10px 8px; }
+  .fv .ftr.s1 { grid-row: 1; flex-direction: row; } .fv .ftr.s0 { grid-row: 2; }
+  .fv .ftr.s1 .hpw { align-items: flex-start; } .s1 .hpbar i { left: 0; right: auto; } .s1 .hpbar b { left: 0; right: auto; } .s1 .chips { flex-direction: row; }
+  .fv .ftr { padding: 2px 0 4px; gap: 10px; }
+  .tok { width: 46px; height: 46px; }
+  .hpbar { height: 18px; } .hpbar b { font-size: 15px; }
+  .chips { min-height: 22px; } .chip { height: 22px; font-size: 14px; }
+  .fv .mid { grid-row: 3; grid-template-columns: 1fr auto 14px auto 1fr; }
+  .slot.s0 { grid-column: 2; } .slot.s1 { grid-column: 4; } .clash { grid-column: 3; }
+  .card.l .nm { font-size: 24px; padding: 14px 10px 0; padding-right: 52px; } .card.l .tx { font-size: 14px; padding: 8px 10px 0; } .card.l .tm { font-size: 17px; top: 13px; }
+  .track { grid-row: 4; height: 76px; margin: 6px 0; } .lane { height: 28px; } .blk { font-size: 13px; padding: 0 5px; }
+  .fv .row { grid-row: 6; flex-direction: row; gap: 4px; min-height: 0; padding-top: 6px; }
+  .fv .row.s1 { grid-row: 5; flex-direction: row; }
+  .card.s .nm { font-size: 12px; padding: 7px 4px 0; } .card.s .tm { font-size: 11px; bottom: 4px; left: 4px; }
+  .card .nm { font-size: 17px; } .card .tx { font-size: 11.5px; }
+}
+
+/* dragging and tapping cards */
+[data-i] { cursor: grab; touch-action: none; }
+button[data-i] { cursor: pointer; }
+.lifted { opacity: .25; }
+.dragghost { box-shadow: 0 16px 30px rgba(0,0,0,.6) !important; }
+.sel { outline: 3px solid #fff; outline-offset: 2px; transform: translateY(-6px); }
+.dropmark { width: 4px; align-self: stretch; border-radius: 2px; background: #fff; box-shadow: 0 0 10px rgba(255,255,255,.7); flex: 0 0 auto; margin: 0 -2px; }
+.tok.draw { filter: brightness(.8); }
+
+/* ---------------------------------------------------------------- the lobby in the top bar */
+.lobby { display: flex; gap: 6px; align-items: center; }
+.pt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 4px 2px; border-radius: 10px; }
+.pt:disabled { cursor: default; }
+.pt .tok { width: 32px; height: 32px; box-shadow: 0 0 0 2px rgba(255,255,255,.75), 0 3px 6px rgba(0,0,0,.4); }
+.pt.me .tok { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--me), 0 3px 6px rgba(0,0,0,.4); }
+.pt.opp .tok { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--red), 0 3px 6px rgba(0,0,0,.4); }
+.pt.look { background: rgba(255,255,255,.08); }
+.pt.out { opacity: .32; } .pt.out .tok { filter: grayscale(1); }
+.pt .vs { position: absolute; top: -2px; right: -4px; width: 18px; height: 18px; border-radius: 50%; background: var(--red); display: grid; place-items: center; color: #fff; }
+.pt .vs svg { width: 11px; height: 11px; }
+.lb { display: block; width: 40px; height: 5px; border-radius: 3px; background: #0a0d12; overflow: hidden; }
+.lb i { display: block; height: 100%; background: var(--hp); border-radius: 3px; }
+.ln { font: 700 13px/1 var(--cond); color: var(--ink2); }
+.pt .lb, .pt .ln { pointer-events: none; }
+.pt { display: grid; grid-template-columns: auto; justify-items: center; }
+.coins.big { font-size: 30px; gap: 8px; margin-right: 8px; } .coins.big .coin { width: 24px; height: 24px; }
+.go.small { height: 40px; min-width: 96px; }
+
+/* ---------------------------------------------------------------- results */
+.results { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; padding: 16px; }
+.pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 520px)); gap: 18px; width: 100%; justify-content: center; }
+.pair { display: grid; grid-template-columns: 1fr 50px 1fr; align-items: center; padding: 18px 20px; border-radius: 18px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); transition: background .15s; }
+.pair:hover { background: var(--panel2); }
+.pair.you { box-shadow: inset 0 0 0 2px var(--me); }
+.pv { color: var(--dim); display: grid; place-items: center; } .pv svg { width: 26px; height: 26px; }
+.rs { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rs.won .tok { box-shadow: 0 0 0 3px var(--gold), 0 0 22px rgba(242,193,78,.55); }
+.rs.lost .tok:not(.dead) { filter: brightness(.6) saturate(.6); }
+.rs.phantom .tok { filter: grayscale(1) brightness(.8); opacity: .7; box-shadow: none; outline: 3px dashed rgba(255,255,255,.55); outline-offset: 3px; }
+.rl { display: flex; align-items: center; gap: 8px; min-height: 22px; } .rl .lb { width: 140px; height: 10px; display: flex; border-radius: 5px; } .rl .lb i { border-radius: 0; } .rl .lb i.lost { background: var(--red); }
+.rl .ln { font-size: 20px; color: var(--ink); min-width: 24px; }
+.loss { position: absolute; top: -4px; left: calc(50% + 34px); font: 700 30px/1 var(--cond); color: var(--red); text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+.rgo .go { min-width: 180px; }
+
+/* ---------------------------------------------------------------- end */
+.end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; padding: 16px; }
+.place { display: flex; align-items: center; gap: 26px; }
+.place .tok.big { width: 120px; height: 120px; box-shadow: 0 0 0 4px #fff, 0 10px 24px rgba(0,0,0,.5); }
+.place.p1 .tok.big { box-shadow: 0 0 0 5px var(--gold), 0 0 50px rgba(242,193,78,.6); }
+.pn { font: 700 110px/1 var(--cond); letter-spacing: -.01em; }
+.place.p1 .pn { color: var(--gold); }
+.final { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.fp { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 10px; border-radius: 14px; background: var(--panel); width: 112px; }
+.fp.me { box-shadow: inset 0 0 0 2px var(--me); }
+.fpn { font: 700 22px/1 var(--cond); color: var(--ink2); }
+.fdeck { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+.fdeck i { width: 12px; height: 16px; border-radius: 2px; background: var(--k); } .fdeck i.star { box-shadow: 0 0 0 1.5px var(--gold); }
+.fdeck i.hit { --k: var(--hit); } .fdeck i.guard { --k: var(--guard); } .fdeck i.trick { --k: var(--trick); }
+
+
+/* ================================================================ Gladiator */
+.card.poison { --k: var(--poison); --k2: var(--poison2); }
+.blk.poison { --k: var(--poison); --k2: #1d4a17; } .blk.trick { --k2: #3a2563; }
+.pips i.poison, .fdeck i.poison { --k: var(--poison); }
+.card .num { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 3px; padding: 14px 6px 0; font: 700 30px/1 var(--cond); color: #fff; letter-spacing: -.01em; }
+.card .num small { font-size: 18px; color: var(--ink2); font-weight: 600; margin: 0 1px; }
+.card .num .ic { width: 20px; height: 20px; color: var(--k); margin-right: 2px; } .card .num .ic svg { width: 100%; height: 100%; }
+.card.guard .num .ic, .card.trick .num .ic { width: 34px; height: 34px; }
+.card .tx { text-align: center; padding: 6px 7px 0; font-size: 12px; line-height: 1.2; color: var(--ink2); }
+.card .rk { position: absolute; top: 30px; right: 8px; font: 700 15px/1 var(--cond); color: var(--gold); }
+.card.ranked { border: 2px solid rgba(242,193,78,.55); } .card.ranked.r3 { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(0,0,0,.5), 0 0 14px rgba(242,193,78,.3), 0 3px 10px rgba(0,0,0,.45); }
+.cps { position: absolute; left: 22px; bottom: 10px; display: flex; gap: 3px; }
+.cps i { width: 9px; height: 9px; border-radius: 2px; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.cps i.on { background: var(--gold); } .cps i.add { background: rgba(242,193,78,.35); box-shadow: inset 0 0 0 1.5px var(--gold); animation: blink 1.2s ease-in-out infinite; }
+.cps i.gap { margin-right: 5px; }
+@keyframes blink { 50% { opacity: .45; } }
+.tier { display: inline-flex; gap: 2px; align-items: center; }
+.tier i { width: 7px; height: 7px; transform: rotate(45deg); border-radius: 1px; background: var(--tc); }
+.tier.t1 { --tc: #c98a55; } .tier.t2 { --tc: #c9d3df; } .tier.t3 { --tc: var(--gold); }
+.card > .tier { position: absolute; left: 8px; bottom: 11px; }
+.card .pr { bottom: 7px; right: 8px; }
+.card.punch { opacity: .62; }
+.card.s .rk { top: auto; bottom: 5px; right: 5px; font-size: 12px; }
+.card.l .num { font-size: 52px; padding-top: 28px; } .card.l .num small { font-size: 28px; } .card.l .num .ic { width: 32px; height: 32px; }
+.card.l.guard .num .ic, .card.l.trick .num .ic { width: 64px; height: 64px; }
+.card.l .tx { font-size: 16px; padding-top: 10px; } .card.l .rk { top: 44px; right: 14px; font-size: 22px; }
+.card.l.halved .tm { color: var(--trick); }
+
+/* the top bar: stages and the tiers they offer */
+.stages { display: flex; gap: 6px; margin-left: 10px; }
+.stg { display: flex; flex-direction: column; gap: 4px; padding: 5px 8px; border-radius: 9px; background: rgba(255,255,255,.03); box-shadow: inset 0 0 0 1px var(--line); }
+.stg.cur { background: rgba(242,193,78,.08); box-shadow: inset 0 0 0 1px rgba(242,193,78,.5); }
+.stg.past { opacity: .45; }
+.stt { display: flex; gap: 6px; height: 9px; align-items: center; }
+.stk { display: flex; gap: 3px; } .stk i { width: 9px; height: 6px; border-radius: 2px; background: rgba(255,255,255,.14); }
+.stk i.done { background: rgba(255,255,255,.4); } .stk i.now { background: var(--gold); box-shadow: 0 0 6px rgba(242,193,78,.8); }
+
+/* the shop: the fighter on the left, the moves in the middle, the opponent on the right */
+.shop { --cw: 116px; --ch: 168px; position: absolute; inset: 0; display: grid; grid-template-columns: 330px minmax(0, 1fr) 306px; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 12px 16px; padding: 6px 16px 16px; }
+.shop section { border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
+.shop .row { display: flex; gap: 8px; align-items: center; min-height: var(--ch); flex: 1; min-width: 0; }
+.offers { grid-column: 2; grid-row: 1; background: linear-gradient(180deg, rgba(242,193,78,.07), rgba(242,193,78,.02)); box-shadow: inset 0 0 0 1px rgba(242,193,78,.14); }
+.deck { grid-column: 2; grid-row: 2; background: rgba(63,208,207,.06); box-shadow: inset 0 0 0 1px rgba(63,208,207,.22); }
+.bench { grid-column: 2; grid-row: 3; background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
+.slotc { width: var(--cw); height: var(--ch); border-radius: 12px; border: 2px dashed rgba(255,255,255,.09); flex: 0 0 auto; }
+.card.empty { background: none; border: 2px dashed rgba(242,193,78,.12); box-shadow: none; } .card.empty::before { display: none; }
+.offer { transition: transform .12s; }
+.offer:hover:not(.cant) { transform: translateY(-4px); }
+.offer.cant { filter: saturate(.25) brightness(.55); cursor: default; }
+.offer .pr { font-size: 20px; }
+.offer.own { box-shadow: 0 0 0 2px rgba(242,193,78,.55), 0 3px 10px rgba(0,0,0,.45); }
+.offer.rankup { box-shadow: 0 0 0 3px var(--gold), 0 0 18px rgba(242,193,78,.55); animation: glow 1.6s ease-in-out 2; }
+@keyframes glow { 50% { box-shadow: 0 0 0 3px var(--gold), 0 0 30px rgba(242,193,78,.85); } }
+.card.fresh { animation: fresh .5s ease-out; }
+@keyframes fresh { from { transform: translateY(-30px) scale(.85); opacity: 0; } }
+.reroll { width: 72px; height: 100px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--ink); flex: 0 0 auto; }
+.reroll svg { width: 30px; height: 30px; }
+.reroll .pr { display: flex; align-items: center; gap: 4px; font: 700 18px/1 var(--cond); color: var(--gold); }
+.reroll:disabled { opacity: .35; }
+.sell { width: 84px; height: var(--ch); border-radius: 14px; border: 2px dashed rgba(242,193,78,.25); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; flex: 0 0 auto; color: var(--gold); font: 700 20px/1 var(--cond); transition: background .15s, border-color .15s; margin-left: auto; }
+.sell .coin { width: 26px; height: 26px; opacity: .55; }
+.sell span { min-height: 20px; opacity: 0; }
+body.dragging .sell, body.selecting .sell { border-color: var(--gold); background: rgba(242,193,78,.08); }
+body.dragging .sell span, body.selecting .sell span, body.dragging .sell .coin, body.selecting .sell .coin { opacity: 1; }
+.droptgt { outline: 3px solid #fff; outline-offset: 2px; }
+.row.droptgt { outline-offset: -3px; border-radius: 12px; }
+
+/* the fighter */
+.hero { grid-column: 1; grid-row: 1 / 5; flex-direction: column; align-items: stretch !important; gap: 10px !important; background: radial-gradient(ellipse at 50% 30%, rgba(63,208,207,.10), rgba(63,208,207,.02) 70%); box-shadow: inset 0 0 0 1px rgba(63,208,207,.22); display: grid !important; grid-template-columns: 92px minmax(0, 1fr) 92px; grid-template-rows: auto auto; padding: 14px 12px !important; align-content: start; }
+.heroL, .heroR { display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+.heroF { display: grid; place-items: center; }
+.fig { display: block; width: 100%; height: auto; overflow: visible; }
+.heroF .fig { width: 100%; max-width: 116px; filter: drop-shadow(0 8px 14px rgba(0,0,0,.5)); }
+.gslot { position: relative; width: 92px; height: 92px; border-radius: 14px; background: rgba(0,0,0,.3); border: 2px dashed rgba(255,255,255,.18); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: rgba(255,255,255,.28); padding: 6px 4px; }
+.gslot > svg { width: 30px; height: 30px; }
+.gslot.on { border: 2px solid var(--line2); background: var(--panel2); color: var(--ink2); }
+.gslot.on > svg { width: 24px; height: 24px; }
+.gslot:hover { border-color: var(--gold); }
+.gn { font: 600 13px/1.05 var(--text); color: var(--ink); text-align: center; }
+.gq, .sg b, .pq { font: 700 15px/1 var(--cond); } .q1 { color: #c98a55; } .q2 { color: #dfe6ee; } .q3 { color: var(--gold); }
+.hero .stats { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; }
+.srow { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 9px; background: rgba(0,0,0,.25); }
+.srow svg { width: 18px; height: 18px; }
+.srow .sl { font-size: 14px; color: var(--ink2); }
+.srow b { font: 700 22px/1 var(--cond); color: var(--ink); } .srow b small { font-size: 16px; color: var(--ink2); margin-left: 3px; }
+.srow.zero { opacity: .45; }
+.s-hp { color: #ff8f8f; } .s-wn { color: #e8ecf1; } .s-spd { color: #9fe8ff; } .s-str { color: #ffd27a; } .s-arm { color: #c3ccd8; }
+.glow { animation: glowup 1.4s ease-out; }
+@keyframes glowup { 0% { box-shadow: 0 0 0 2px var(--gold), 0 0 22px rgba(242,193,78,.8); } 100% { box-shadow: none; } }
+.float.hprise { color: #ffd0d0; font-size: 30px; text-shadow: 0 0 10px rgba(255,90,90,.9), 0 2px 0 #000; animation-duration: 1.6s; }
+.float.goldin { color: var(--gold); font-size: 30px; text-shadow: 0 0 10px rgba(242,193,78,.9), 0 2px 0 #000; animation-duration: 1.6s; }
+
+/* the opponent */
+.side { grid-column: 3; grid-row: 1 / 5; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.scout { flex: 1 1 auto; min-height: 0; border-radius: 16px; background: rgba(255,90,79,.05); box-shadow: inset 0 0 0 1px rgba(255,90,79,.16); padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.scout.out { opacity: .55; }
+.sh { display: flex; gap: 12px; align-items: center; }
+.stok { position: relative; width: 70px; flex: 0 0 auto; }
+.stok .vs { position: absolute; top: -2px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: var(--red); display: grid; place-items: center; color: #fff; }
+.stok .vs svg { width: 13px; height: 13px; }
+.sw { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.life { display: flex; align-items: center; gap: 8px; }
+.life .lb { flex: 1; width: auto; height: 10px; border-radius: 5px; }
+.life .ln { font-size: 20px; color: var(--ink); min-width: 26px; text-align: right; }
+.pips5 { display: flex; gap: 4px; min-height: 22px; }
+.rp { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; }
+.rp.w { background: #2f6b45; box-shadow: inset 0 0 0 2px var(--hp); } .rp.l { background: #5e2622; box-shadow: inset 0 0 0 2px var(--red); } .rp.d { background: #3a404b; }
+.tok.tiny { width: 16px; height: 16px; box-shadow: none; }
+.tok.mid { width: 52px; height: 52px; box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 4px 10px rgba(0,0,0,.45); }
+.tok.dead { background: radial-gradient(circle at 35% 30%, #5a606b, #2c3038); } .tok.dead svg { opacity: .45; }
+.sgear { display: flex; flex-direction: column; gap: 3px; }
+.sg { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--ink); } .sg svg { width: 14px; height: 14px; color: var(--ink2); flex: 0 0 auto; } .sg.none { opacity: .3; }
+.sstats { display: flex; gap: 4px; flex-wrap: wrap; }
+.stat { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px 0 6px; border-radius: 13px; background: var(--panel2); border: 1px solid var(--line); font: 700 16px/1 var(--cond); }
+.stat svg { width: 14px; height: 14px; } .stat b { color: var(--ink); } .stat.zero { opacity: .4; }
+.lastdeck { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-content: start; }
+.card.c { width: auto; height: 84px; border-radius: 9px; }
+.card.c::before { height: 4px; }
+.card.c .nm { font-size: 14px; padding: 8px 6px 0; padding-right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card.c .tm { top: auto; bottom: 6px; right: auto; left: 6px; font-size: 12px; } .card.c .tm svg { width: 11px; height: 11px; }
+.card.c .num { font-size: 20px; padding-top: 6px; } .card.c .num small { font-size: 13px; } .card.c .num .ic { width: 14px; height: 14px; }
+.card.c.guard .num .ic, .card.c.trick .num .ic { width: 20px; height: 20px; }
+.card.c .tx, .card.c > .tier { display: none; }
+.card.c .rk { top: auto; bottom: 6px; right: 6px; font-size: 13px; }
+.side .go { width: 100%; height: 64px; flex: 0 0 auto; }
+.side .go svg { width: 30px; height: 30px; }
+.go.wait { filter: saturate(.6); }
+.sfig { width: 70px; }
+
+/* the armoury */
+#armoury .sheet.arm { max-width: 1440px; padding: 14px 18px 18px; }
+.armtop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.grps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.grp { border-radius: 14px; padding: 10px; background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 8px; }
+.gh { display: flex; align-items: center; justify-content: space-between; height: 30px; color: var(--ink2); } .gh > svg { width: 24px; height: 24px; }
+.sellg { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border-radius: 10px; border: 1px dashed rgba(242,193,78,.5); color: var(--gold); font: 700 17px/1 var(--cond); }
+.sellg:hover { background: rgba(242,193,78,.1); }
+.prow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.pname { grid-column: 1 / -1; font: 600 14px/1 var(--text); color: var(--ink); padding: 4px 2px 0; }
+.pc { position: relative; min-height: 84px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line2); padding: 7px 7px 6px; display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: left; }
+.pc:hover:not(:disabled) { border-color: var(--gold); }
+.pc:disabled { filter: saturate(.2) brightness(.6); }
+.pc.worn { border: 2px solid var(--me); background: rgba(63,208,207,.12); filter: none; }
+.pc .pq { position: absolute; top: 7px; left: 8px; }
+.pc .pr { align-self: flex-end; display: flex; align-items: center; gap: 4px; font: 700 17px/1 var(--cond); color: var(--gold); height: 17px; }
+.pc .pw { align-self: flex-end; width: 17px; height: 17px; color: var(--me); }
+.dfs { display: flex; flex-direction: column; gap: 3px; }
+.df { display: flex; align-items: center; gap: 5px; font: 700 16px/1 var(--cond); }
+.df svg { width: 14px; height: 14px; flex: 0 0 auto; }
+.df s { color: var(--dim); text-decoration: none; font-weight: 600; } .df s::after { content: "→"; margin-left: 4px; color: var(--faint); }
+.df b { color: #fff; }
+
+/* the fight: drawn fighters, poison on the bar, the account after */
+.hero0 { width: 160px; display: grid; place-items: center; transition: filter .2s; }
+.hero0 .fig { width: 150px; filter: drop-shadow(0 10px 18px rgba(0,0,0,.6)); }
+.hero0 .fig.flip { transform: scaleX(-1); }
+.hero0.s0 { grid-column: 2; } .hero0.s1 { grid-column: 8; }
+.hero0.hurt { animation: shake .32s; }
+.hero0.threat .fig { filter: drop-shadow(0 0 14px rgba(255,90,79,.95)); }
+.hero0.guarded::after { content: ""; position: absolute; }
+.hero0 { position: relative; }
+.hero0.guarded::before { content: ""; position: absolute; inset: 6px 4px; border-radius: 48%; box-shadow: 0 0 0 5px rgba(75,143,226,.9), 0 0 26px rgba(75,143,226,.8); pointer-events: none; }
+.hero0.block { animation: blockp .35s; } @keyframes blockp { 40% { transform: scale(1.06); } }
+.hero0.lost { filter: grayscale(.9) brightness(.5); }
+.hero0.won .fig { filter: drop-shadow(0 0 22px rgba(242,193,78,.9)); }
+.chip.trick { color: #eadcff; background: #3a2563; border-color: var(--trick); }
+.hpbar .psn { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; gap: 3px; padding: 0 10px; font: 700 16px/1 var(--cond); color: #d9ffcf; text-shadow: 0 1px 2px rgba(0,0,0,.9); }
+.hpbar .psn svg { width: 14px; height: 14px; }
+.s0 .hpbar .psn { right: 0; } .s1 .hpbar .psn { left: 0; }
+.hpbar.poisoned i.fill { background: repeating-linear-gradient(115deg, color-mix(in srgb, var(--c1) 70%, #000) 0 10px, color-mix(in srgb, var(--poison) 80%, #000) 10px 20px); background-size: 200% 100%; animation: drain 1s linear infinite; }
+@keyframes drain { to { background-position: -45px 0; } }
+.hpbar i { transition: width .12s linear; } .hpbar i.ghost { transition: width .7s .25s ease-in; }
+.float svg { width: .8em; height: .8em; display: inline-block; vertical-align: -.05em; }
+.float small { font-size: .6em; }
+.float.stopped { color: #cfe2ff; font-size: 46px; text-shadow: 0 0 12px rgba(75,143,226,.95); }
+.float.stopped svg { width: 1em; height: 1em; }
+.float.psnf { color: #d9ffcf; font-size: 30px; text-shadow: 0 0 10px rgba(95,196,79,.95), 0 2px 0 #000; }
+.account { grid-row: 2; grid-column: 1 / -1; z-index: 5; align-self: center; justify-self: center; width: min(1100px, 100%); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 22px; padding: 18px 22px; border-radius: 18px; background: rgba(14,17,23,.985); box-shadow: 0 0 0 1px var(--line2), 0 20px 50px rgba(0,0,0,.6); animation: fresh .3s ease-out; }
+.acol { display: flex; flex-direction: column; gap: 7px; }
+.ar { display: grid; grid-template-columns: 128px minmax(0, 1fr) 58px; align-items: center; gap: 10px; }
+.an { display: flex; align-items: center; gap: 5px; font: 600 15px/1 var(--text); color: var(--ink); white-space: nowrap; overflow: hidden; }
+.an .rk { position: static; font: 700 14px/1 var(--cond); color: var(--gold); }
+.an svg { width: 18px; height: 18px; color: var(--poison); }
+.ab { height: 18px; border-radius: 5px; background: rgba(255,255,255,.05); overflow: hidden; }
+.ab i { display: block; height: 100%; border-radius: 5px; background: var(--hit); } .ab i.poison { background: var(--poison); }
+.ar b { font: 700 22px/1 var(--cond); text-align: right; }
+.aend { display: flex; gap: 12px; min-height: 28px; align-items: center; }
+.astop, .ableed { display: inline-flex; align-items: center; gap: 6px; font: 700 22px/1 var(--cond); color: #cfe2ff; } .astop svg { width: 24px; height: 24px; color: var(--guard); }
+.ableed i { width: 16px; height: 16px; border-radius: 50%; background: var(--red); } .ableed { color: #ffb4ae; }
+.atime { display: flex; flex-direction: column; align-items: center; gap: 6px; font: 700 22px/1 var(--cond); color: var(--ink2); padding-top: 4px; } .atime svg { width: 26px; height: 26px; }
+.acol.s1 .ar { grid-template-columns: 58px minmax(0, 1fr) 128px; } .acol.s1 .ar .an { order: 3; justify-content: flex-end; } .acol.s1 .ar b { order: 1; text-align: left; } .acol.s1 .ar .ab { order: 2; direction: rtl; }
+.acol.s1 .aend { justify-content: flex-end; }
+.acol { border-top: 4px solid var(--c1); padding-top: 10px; }
+
+/* end */
+.endfig { width: 110px; }
+.ffig { width: 54px; }
+
+/* ---------------------------------------------------------------- phone, upright: the shop scrolls */
+@media (max-width: 700px) {
+  #top { height: auto; min-height: 50px; flex-wrap: wrap; padding: 4px 8px; row-gap: 4px; }
+  .lobby { gap: 1px; order: 5; width: 100%; justify-content: space-between; }
+  .stages { order: 6; width: 100%; margin: 0 0 2px; } .stg { flex: 1; padding: 4px 6px; }
+  .pt { padding: 3px 2px 2px; } .pt .tok { width: 28px; height: 28px; } .lb { width: 34px; }
+  .coins.big { font-size: 26px; }
+  #screen { overflow-y: auto; overflow-x: hidden; }
+  .shop { --cw: auto; --ch: 132px; position: relative; inset: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 8px 16px; }
+  .shop section { padding: 8px; gap: 8px; }
+  .shop .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-height: 0; }
+  .shop .card { width: auto; }
+  .shop .card .num { font-size: 26px; padding-top: 10px; }
+  .shop .card .nm { font-size: 15px; padding: 11px 7px 0; padding-right: 40px; }
+  .shop .card .tm { font-size: 13px; top: 9px; right: 6px; } .shop .card .tm svg { width: 12px; height: 12px; }
+  .shop .card .tx { font-size: 11px; }
+  .offers { flex-direction: column; align-items: stretch !important; } .reroll { width: 100%; height: 44px; flex-direction: row; } .reroll svg { width: 22px; height: 22px; }
+  .bench { flex-direction: column; align-items: stretch !important; } .sell { width: 100%; height: 48px; flex-direction: row; margin: 0; }
+  .slotc { width: auto; height: var(--ch); }
+  .hero { grid-template-columns: 76px 1fr 76px; padding: 10px !important; order: 0; }
+  .gslot { width: 76px; height: 76px; } .gn { font-size: 11.5px; }
+  .heroF .fig { width: 92px; }
+  .hero .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; } .srow { height: 30px; padding: 0 8px; } .srow .sl { font-size: 12.5px; } .srow b { font-size: 19px; }
+  .side { display: contents; }
+  .scout { order: 4; flex: 0 0 auto; } .offers { order: 1; } .deck { order: 2; } .bench { order: 3; }
+  .side .go { order: 5; height: 56px; }
+  .card.c { height: 78px; }
+  #armoury { padding: 8px; align-items: flex-start; } #armoury .sheet.arm { padding: 10px; }
+  .grps { grid-template-columns: 1fr; gap: 10px; }
+  .pc { min-height: 70px; } .df { font-size: 14px; }
+  .hero0 { display: none; }
+  .account { grid-row: 3 / 7; align-self: start; }
+  .s1 .hpbar .psn { left: auto; right: 0; }
+  .account { grid-template-columns: 1fr; gap: 10px; padding: 12px; width: 100%; } .atime { flex-direction: row; justify-content: center; }
+  .acol.s1 .ar { grid-template-columns: 96px minmax(0, 1fr) 48px; } .acol.s1 .ar .an { order: 0; justify-content: flex-start; } .acol.s1 .ar b { order: 3; text-align: right; } .acol.s1 .ar .ab { order: 2; direction: ltr; } .acol.s1 .aend { justify-content: flex-start; }
+  .ar { grid-template-columns: 96px minmax(0, 1fr) 48px; } .an { font-size: 13px; } .ar b { font-size: 18px; }
+  .pairs { grid-template-columns: 1fr; gap: 10px; }
+  .pair { padding: 10px 8px; } .rl .lb { width: 70px; }
+  .results { position: relative; inset: auto; min-height: 100%; gap: 16px; }
+  .pn { font-size: 72px; } .endfig { width: 76px; }
+  .fp { width: 80px; padding: 8px 4px; }
+  .end { position: relative; inset: auto; min-height: 100%; gap: 20px; }
+}
+
+/* a move's face: name, then time and rank, the number, the line, then tier, copies and price */
+.card .nm { padding: 12px 8px 0; padding-right: 8px; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .tm { position: static; padding: 5px 8px 0; font-size: 14px; } .card .tm svg { width: 13px; height: 13px; }
+.card .rk { top: 36px; right: 9px; }
+.card .num { padding-top: 8px; }
+.cps { left: 50%; transform: translateX(-50%); bottom: 31px; }
+.card.s .tm, .card.c .tm { position: absolute; padding: 0; }
+.card.s .nm { white-space: normal; }
+.card.l .nm { font-size: 32px; padding: 20px 14px 0; } .card.l .tm { padding: 8px 14px 0; font-size: 20px; } .card.l .tm svg { width: 19px; height: 19px; }
+.card.l .rk { top: 66px; right: 16px; }
+@media (max-width: 700px) {
+  .shop { --ch: 146px; }
+  .shop .card .nm { font-size: 15px; padding: 9px 7px 0; padding-right: 7px; }
+  .shop .card .tm { position: static; padding: 3px 7px 0; }
+  .shop .card .num { padding-top: 4px; }
+  .shop .card .rk { top: 30px; }
+  .card.l .nm { font-size: 24px; padding: 14px 10px 0; } .card.l .tm { font-size: 17px; padding: 6px 10px 0; } .card.l .rk { top: 52px; }
+}
+.cps { bottom: 27px; } .card .tx { font-size: 11.5px; }
+
+</style>
+
+<div id="app">
+  <div id="top"></div>
+  <main id="screen"></main>
+  <div id="rules" class="overlay"><div class="sheet"><h2>Gladiator</h2>
+<p>Eight fighters, one lobby: you and seven bots. Each round you see who you fight next, buy moves and gear, set your deck, then all four pairs fight at once. Losers lose lobby life; at 0 you are out. Last one standing wins.</p>
+<h4>The fight</h4>
+<ul>
+<li>Both start at full Health. Each plays the first move of his deck of six: it charges for its time, then lands; then the next; the deck loops in its order. Nothing is random.</li>
+<li>Stats come from gear only: Strength, Speed, Armour, Health bonus %. The same stat from two pieces adds up.</li>
+<li>Time: a move takes its time × 100 / (100 + Speed).</li>
+<li>A hit does (weapon number × the move's % + per-hit bonus) × (100 + Strength) / 100; the defender takes that × 100 / (100 + his Armour). Several hits: each one, all when it lands.</li>
+<li>Poison N: the enemy loses N Health every second until the fight ends. Poison adds up. Armour, Parry and Strength do nothing to it.</li>
+<li>Parry stops the next single hit you take. It is up until your next move lands.</li>
+<li>Wind Up doubles your next move that hits or poisons (every hit and the per-hit bonus, or the poison). It waits through Parry and Quick Feet. Two Wind Ups in a row do not stack.</li>
+<li>Quick Feet: your next move takes half its time.</li>
+<li>Moves landing at once: Parry, Wind Up, Quick Feet first, then hits and poison.</li>
+<li>Health in round r: (200 + 150 × (r − 1)) × (100 + Health bonus) / 100.</li>
+<li>From 40 s both bleed 1% of full Health, then 2%, 3%... every second. If both fall at once, more Health left wins.</li>
+</ul>
+<h4>The round</h4>
+<ul>
+<li>Gold each round: 10 (rounds 1–4), 14 (5–8), 18 (9 on), +2 if you won your last fight. Gold is kept.</li>
+<li>The shop shows 5 moves, new each round. Reroll: 1 gold. Rounds 1–4 offer tier 1; 5–8 tiers 1 and 2 (55/45); 9 on tiers 1, 2, 3 (30/40/30).</li>
+<li>Your offers come from your own bag: 6 copies of each move. Moves you own are out of it; offers you pass on and moves you sell go back.</li>
+<li>Copies of a move merge: 2 copies rank 2 (×1.5), 4 copies rank 3 (×2). Rank multiplies the whole hit (per-hit bonus included) or the poison; Parry, Wind Up and Quick Feet are faster instead (time ÷ 1.5, ÷ 2). A fifth copy cannot be bought.</li>
+<li>A move sells for half the gold paid for all its copies. Punch cannot be bought or sold.</li>
+<li>The deck has 6 slots, always full; it starts as six Punches. A bought move replaces a move in the deck (a replaced Punch is gone, a bought one goes to the bench) or goes to the bench (3 places). A sold deck move leaves a Punch. Reorder freely.</li>
+<li>Gear: weapon, breastplate, ring, one each. Quality I costs 10, II 25, III 50. Buying a piece for a filled slot sells the old one for half its price. Any piece can be sold alone for the same.</li>
+<li>Scouting: open any fighter for his last fielded moves (not their order), gear, stats, life and results.</li>
+<li>With an odd number left, one fighter fights the last fallen fighter's last build; losing to it costs life, beating it gives nothing.</li>
+</ul>
+<h4>Lobby life</h4>
+<ul>
+<li>Everyone starts with 40. The loser loses 3, plus the round ÷ 1.5 rounded up, plus up to 10 by the share of Health the winner kept. A draw costs both the first two parts.</li>
+</ul>
+<h4>Moves</h4>
+<table><tr><th>Move</th><th>Tier</th><th>Gold</th><th>Time</th><th>Does</th></tr><tr><td>Punch</td><td>0</td><td>free</td><td>1.0</td><td>Hits for 60%</td></tr><tr><td>Heavy Swing</td><td>1</td><td>2</td><td>2.0</td><td>Hits for 220%</td></tr><tr><td>Jabs</td><td>1</td><td>2</td><td>1.2</td><td>3 hits of 40%</td></tr><tr><td>Sting</td><td>1</td><td>2</td><td>1.0</td><td>Poison 2</td></tr><tr><td>Parry</td><td>1</td><td>2</td><td>0.6</td><td>Stops the next hit</td></tr><tr><td>Wind Up</td><td>1</td><td>2</td><td>0.8</td><td>Next hit or poison ×2</td></tr><tr><td>Haymaker</td><td>2</td><td>4</td><td>3.0</td><td>Hits for 450%</td></tr><tr><td>Flurry</td><td>2</td><td>4</td><td>1.5</td><td>5 hits of 40%</td></tr><tr><td>Venom</td><td>2</td><td>4</td><td>1.2</td><td>Poison 4</td></tr><tr><td>Quick Feet</td><td>2</td><td>4</td><td>0.4</td><td>Next move half time</td></tr><tr><td>Executioner</td><td>3</td><td>6</td><td>4.0</td><td>Hits for 800%</td></tr><tr><td>Whirlwind</td><td>3</td><td>6</td><td>2.0</td><td>8 hits of 45%</td></tr><tr><td>Blight</td><td>3</td><td>6</td><td>1.5</td><td>Poison 8</td></tr></table>
+<h4>Gear</h4>
+<table><tr><th>Piece</th><th>I (10)</th><th>II (25)</th><th>III (50)</th></tr><tr><td>Heavy weapon</td><td>20</td><td>30</td><td>45</td></tr><tr><td>Light blades</td><td>12, +5 per hit</td><td>18, +8</td><td>27, +12</td></tr><tr><td>Dagger</td><td>10, Speed 30</td><td>12, Speed 60</td><td>15, Speed 100</td></tr><tr><td>Plate</td><td>Armour 40</td><td>70</td><td>100</td></tr><tr><td>Padded</td><td>Health +25%</td><td>+45%</td><td>+65%</td></tr><tr><td>Ring of Strength</td><td>Strength 30</td><td>50</td><td>70</td></tr><tr><td>Ring of Speed</td><td>Speed 20</td><td>35</td><td>50</td></tr><tr><td>Ring of Armour</td><td>Armour 30</td><td>50</td><td>70</td></tr><tr><td>Ring of Health</td><td>Health +20%</td><td>+35%</td><td>+50%</td></tr></table>
+<p>Bare hands are a weapon of 10.</p></div></div>
+  <div id="peek" class="overlay"></div>
+  <div id="armoury" class="overlay"></div>
+</div>
+<script>
+(function () {
+"use strict";
+const WORKER_SRC = "(function () {\n\"use strict\";\n// Gladiator: every move, every piece of gear and every number of the economy, in one place.\n// Changing a number is a one-line edit here.\n\n// ------------------------------------------------------------------ moves\n// kind: hit (red), poison (green), guard (blue: Parry), trick (violet: Wind Up, Quick Feet).\n// pct: percent of the weapon number per hit; hits: hits per use; poison: Health per second added.\nconst mkMove = (name, tier, time, kind, more = {}) => ({ name, tier, time, kind, hits: 0, pct: 0, poison: 0, ...more });\nconst MOVES = {\n  PUNCH: mkMove('Punch', 0, 1.0, 'hit', { pct: 60, hits: 1 }),\n  HEAVY: mkMove('Heavy Swing', 1, 2.0, 'hit', { pct: 220, hits: 1 }),\n  JABS: mkMove('Jabs', 1, 1.2, 'hit', { pct: 40, hits: 3 }),\n  STING: mkMove('Sting', 1, 1.0, 'poison', { poison: 2 }),\n  PARRY: mkMove('Parry', 1, 0.6, 'guard'),\n  WINDUP: mkMove('Wind Up', 1, 0.8, 'trick'),\n  HAYMAKER: mkMove('Haymaker', 2, 3.0, 'hit', { pct: 450, hits: 1 }),\n  FLURRY: mkMove('Flurry', 2, 1.5, 'hit', { pct: 40, hits: 5 }),\n  VENOM: mkMove('Venom', 2, 1.2, 'poison', { poison: 4 }),\n  QUICK: mkMove('Quick Feet', 2, 0.4, 'trick'),\n  EXEC: mkMove('Executioner', 3, 4.0, 'hit', { pct: 800, hits: 1 }),\n  WHIRL: mkMove('Whirlwind', 3, 2.0, 'hit', { pct: 45, hits: 8 }),\n  BLIGHT: mkMove('Blight', 3, 1.5, 'poison', { poison: 8 }),\n};\nfor (const [id, m] of Object.entries(MOVES)) m.id = id;\nconst SOLD = Object.keys(MOVES).filter(id => MOVES[id].tier > 0);\nconst TIER_PRICE = { 1: 2, 2: 4, 3: 6 };\n// rank from the copies held: 1 copy rank 1, 2 or 3 copies rank 2, 4 copies rank 3\nconst RANK_COPIES = [0, 1, 2, 4];\nconst MAX_COPIES = 4;\nconst RANK_MUL = [0, 1, 1.5, 2];      // the number of a hit or poison move\nconst RANK_DIV = [0, 1, 1.5, 2];      // the time of Parry, Wind Up, Quick Feet is divided by this\nconst WINDUP_MUL = 2;\nconst QUICK_MUL = 0.5;\n\n// ------------------------------------------------------------------ gear\nconst SLOTS = ['weapon', 'chest', 'ring'];\nconst GEAR_PRICE = [0, 10, 25, 50];     // by quality I, II, III\nconst BARE = { wn: 10, ph: 0 };         // bare hands\n// q[1..3]: what each quality gives. wn: weapon number, ph: per-hit bonus, str, spd, arm, hpb (Health %).\nconst mkGear = (name, slot, q) => ({ name, slot, q: [null, ...q] });\nconst GEAR = {\n  HEAVYW: mkGear('Heavy weapon', 'weapon', [{ wn: 20 }, { wn: 30 }, { wn: 45 }]),\n  BLADES: mkGear('Light blades', 'weapon', [{ wn: 12, ph: 5 }, { wn: 18, ph: 8 }, { wn: 27, ph: 12 }]),\n  DAGGER: mkGear('Dagger', 'weapon', [{ wn: 10, spd: 30 }, { wn: 12, spd: 60 }, { wn: 15, spd: 100 }]),\n  PLATE: mkGear('Plate', 'chest', [{ arm: 40 }, { arm: 70 }, { arm: 100 }]),\n  PADDED: mkGear('Padded', 'chest', [{ hpb: 25 }, { hpb: 45 }, { hpb: 65 }]),\n  RSTR: mkGear('Ring of Strength', 'ring', [{ str: 30 }, { str: 50 }, { str: 70 }]),\n  RSPD: mkGear('Ring of Speed', 'ring', [{ spd: 20 }, { spd: 35 }, { spd: 50 }]),\n  RARM: mkGear('Ring of Armour', 'ring', [{ arm: 30 }, { arm: 50 }, { arm: 70 }]),\n  RHP: mkGear('Ring of Health', 'ring', [{ hpb: 20 }, { hpb: 35 }, { hpb: 50 }]),\n};\nfor (const [id, g] of Object.entries(GEAR)) g.id = id;\nconst sellGearValue = (q) => Math.floor(GEAR_PRICE[q] / 2);\n\n// ------------------------------------------------------------------ the fight\nconst HEALTH_BASE = 200, HEALTH_STEP = 150;           // Health in round r: (200 + 150 (r - 1)) x (100 + bonus) / 100\nconst BLEED_START = 40;                               // from this second both fighters bleed\nconst BLEED_STEP = 0.01;                              // share of full Health: 1%, then 2%, 3%... every second\n\n// ------------------------------------------------------------------ the round and the shop\nconst STAGES = [1, 5, 9];                             // first round of stages 1, 2, 3\nconst GOLD = [0, 10, 14, 18];                         // gold at the start of each shop, by stage\nconst WIN_GOLD = 2;                                   // plus this if you won your last fight\nconst SHOP_SIZE = 5, REROLL = 1;\nconst BAG_COPIES = 6;                                 // copies of each move in a player's own bag\nconst TIER_WEIGHTS = [null, [1, 0, 0], [0.55, 0.45, 0], [0.3, 0.4, 0.3]];   // offers by tier, by stage\nconst DECK_SIZE = 6, BENCH = 3;\n\n// ------------------------------------------------------------------ the lobby\nconst SEATS = 8;\nconst LOBBY_LIFE = 40;\n// lobby life the loser loses: base + the round / roundDiv (rounded up) + up to share x (winner's Health left / his full Health)\nconst LIFE_LOSS = { base: 3, roundDiv: 1.5, share: 10 };\n\n// Gladiator: the rules. The fight (exact, no randomness) and the lobby (gold, own bag of moves,\n// shop, ranks, gear, deck and bench, pairings, lobby life). Numbers live in data.js.\n\nconst rankOf = (n) => (n >= RANK_COPIES[3] ? 3 : n >= RANK_COPIES[2] ? 2 : 1);\nconst stageOf = (round) => (round >= STAGES[2] ? 3 : round >= STAGES[1] ? 2 : 1);\nconst healthBase = (round) => HEALTH_BASE + HEALTH_STEP * (Math.max(1, round) - 1);\nconst incomeOf = (round, wonLast) => GOLD[stageOf(round)] + (wonLast ? WIN_GOLD : 0);\n\n// ------------------------------------------------------------------ stats from gear\n// gear: { weapon: {id, q} | null, chest, ring }. Returns { wn, ph, str, spd, arm, hpb }.\nfunction gearStats(gear) {\n  const s = { wn: BARE.wn, ph: BARE.ph, str: 0, spd: 0, arm: 0, hpb: 0 };\n  for (const slot of SLOTS) {\n    const g = gear && gear[slot]; if (!g) continue;\n    const q = GEAR[g.id].q[g.q];\n    for (const k of Object.keys(q)) { if (k === 'wn') s.wn = q.wn; else s[k] += q[k]; }\n  }\n  return s;\n}\n// a fighter for the fight: deck [{id, rank}], full Health and stats\nfunction fighterOf(deck, gear, round) {\n  const s = gearStats(gear);\n  return { deck: deck.map(c => ({ id: c.id, rank: c.rank || 1 })), hp: healthBase(round) * (100 + s.hpb) / 100, ...s };\n}\n\n// ------------------------------------------------------------------ one move, as numbers\nfunction moveTime(id, rank, spd) {\n  const m = MOVES[id];\n  const t = m.kind === 'guard' || m.kind === 'trick' ? m.time / RANK_DIV[rank] : m.time;\n  return t * 100 / (100 + (spd || 0));\n}\n// damage of one hit before the defender's Armour (doubled for Wind Up)\nfunction hitDamage(id, rank, f, doubled = false) {\n  const m = MOVES[id];\n  return (f.wn * m.pct / 100 + f.ph) * RANK_MUL[rank] * (doubled ? WINDUP_MUL : 1) * (100 + (f.str || 0)) / 100;\n}\nconst afterArmour = (d, arm) => d * 100 / (100 + (arm || 0));\nconst poisonOf = (id, rank, doubled = false) => MOVES[id].poison * RANK_MUL[rank] * (doubled ? WINDUP_MUL : 1);\n\n// ------------------------------------------------------------------ the fight\n// Both decks loop on one clock. Time is continuous; poison drains continuously; the bleed takes a\n// growing share of full Health every second from BLEED_START. Returns\n// { winner: 0 | 1 | -1, hp, max, t, sd, stats: per side { dmg: [per deck slot], poison, bleed, stopped, hitsTaken }, log? }.\nconst EPS = 1e-9;\nfunction side(f) {\n  return {\n    f, hp: f.hp, max: f.hp, deck: f.deck, idx: 0, start: 0, end: 0, half: false, dbl: false, curHalf: false,\n    parry: null, poison: 0, lands: 0,\n    st: { dmg: f.deck.map(() => 0), poison: 0, bleed: 0, stopped: 0, hits: 0 },\n  };\n}\nfunction startMove(S, s, t, log) {\n  const c = S.deck[S.idx];\n  S.curHalf = S.half; S.half = false;\n  S.start = t; S.end = t + moveTime(c.id, c.rank, S.f.spd) * (S.curHalf ? QUICK_MUL : 1);\n  if (log) log.push({ t, e: 'start', side: s, i: S.idx, end: S.end, half: S.curHalf });\n}\nfunction fight(fa, fb, wantLog = false) {\n  const F = [side(fa), side(fb)];\n  const log = wantLog ? [] : null;\n  const snap = () => [F[0].hp, F[1].hp];\n  let t = 0, bleed = 0, nextBleed = BLEED_START, sd = false, over = false;\n  startMove(F[0], 0, 0, log); startMove(F[1], 1, 0, log);\n  for (let guard = 0; guard < 100000 && !over; guard++) {\n    let tn = Math.min(F[0].end, F[1].end, nextBleed);\n    // poison drains between events; a fighter may fall to it before the next event\n    let tDie = Infinity;\n    for (let s = 0; s < 2; s++) { const r = F[1 - s].poison; if (r > 0 && F[s].hp > 0) tDie = Math.min(tDie, t + F[s].hp / r); }\n    const dies = tDie < tn - EPS;\n    if (dies) tn = tDie;\n    const dt = tn - t;\n    for (let s = 0; s < 2; s++) { const r = F[1 - s].poison; if (r > 0) { F[s].hp -= r * dt; F[1 - s].st.poison += r * dt; } }\n    t = tn;\n    if (dies) {\n      for (const S of F) if (S.hp < 1e-6) S.hp = Math.min(0, S.hp);\n      if (log) log.push({ t, e: 'tick', hp: snap() });\n      break;\n    }\n    const land = [Math.abs(F[0].end - t) < EPS, Math.abs(F[1].end - t) < EPS];\n    // 1. Parry, Wind Up and Quick Feet of landing moves\n    for (let s = 0; s < 2; s++) if (land[s]) {\n      const S = F[s], c = S.deck[S.idx];\n      S.lands++;\n      if (log) log.push({ t, e: 'land', side: s, i: S.idx, hp: snap() });\n      if (c.id === 'PARRY') { S.parry = { by: S.lands }; if (log) log.push({ t, e: 'parry', side: s }); }\n      else if (c.id === 'WINDUP') { S.dbl = true; if (log) log.push({ t, e: 'windup', side: s }); }\n      else if (c.id === 'QUICK') { S.half = true; if (log) log.push({ t, e: 'quick', side: s }); }\n    }\n    // 2. hits and poison\n    for (let s = 0; s < 2; s++) if (land[s]) {\n      const S = F[s], D = F[1 - s], c = S.deck[S.idx], m = MOVES[c.id];\n      if (m.kind === 'hit') {\n        const dbl = S.dbl; S.dbl = false;\n        const raw = afterArmour(hitDamage(c.id, c.rank, S.f, dbl), D.f.arm);\n        let sum = 0, stopped = 0;\n        for (let k = 0; k < m.hits; k++) {\n          if (D.parry) { D.parry = null; D.st.stopped++; stopped++; continue; }\n          D.hp -= raw; sum += raw; S.st.hits++;\n        }\n        S.st.dmg[S.idx] += sum;\n        if (log) log.push({ t, e: 'hit', side: 1 - s, from: s, i: S.idx, n: sum, each: raw, k: m.hits - stopped, stopped, dbl, hp: snap() });\n      } else if (m.kind === 'poison') {\n        const dbl = S.dbl; S.dbl = false;\n        const p = poisonOf(c.id, c.rank, dbl);\n        S.poison += p;\n        if (log) log.push({ t, e: 'poison', side: 1 - s, from: s, i: S.idx, n: p, rate: S.poison, dbl, hp: snap() });\n      }\n    }\n    // 3. a Parry from before this landing is gone; the next move starts\n    for (let s = 0; s < 2; s++) if (land[s]) {\n      const S = F[s];\n      if (S.parry && S.parry.by !== S.lands) { S.parry = null; if (log) log.push({ t, e: 'parryoff', side: s }); }\n      S.idx = (S.idx + 1) % S.deck.length;\n      startMove(S, s, t, log);\n    }\n    // 4. the bleed\n    if (Math.abs(t - nextBleed) < EPS) {\n      sd = true; bleed += BLEED_STEP; nextBleed += 1;\n      for (const S of F) { const n = bleed * S.max; S.hp -= n; S.st.bleed += n; }\n      if (log) log.push({ t, e: 'bleed', share: bleed, hp: snap() });\n    }\n    if (F[0].hp <= EPS || F[1].hp <= EPS) over = true;\n  }\n  const hp = snap();\n  const winner = hp[0] > 0 && hp[1] <= 0 ? 0 : hp[1] > 0 && hp[0] <= 0 ? 1 : hp[0] > hp[1] ? 0 : hp[1] > hp[0] ? 1 : -1;\n  if (log) log.push({ t, e: 'end', winner, hp });\n  return { winner, hp, max: [F[0].max, F[1].max], t, sd, stats: [F[0].st, F[1].st], log };\n}\n\n// ------------------------------------------------------------------ randomness (lobby only)\nfunction makeRng(seed) {\n  let a = (seed >>> 0) || 1;\n  const r = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };\n  r.int = (n) => Math.floor(r() * n);\n  r.pick = (arr) => arr[Math.floor(r() * arr.length)];\n  r.shuffle = (arr) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };\n  return r;\n}\nfunction lrng(L) {\n  const r = () => { L.rs = (L.rs + 0x6D2B79F5) | 0; let a = L.rs, t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };\n  r.int = (n) => Math.floor(r() * n);\n  r.shuffle = (arr) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };\n  return r;\n}\n\n// ------------------------------------------------------------------ the lobby\n// The lobby is one plain object (saved as JSON). A player owns moves { uid, id, n (copies), paid };\n// his deck is six slots, each an owned uid or 0 for a Punch; his bench is up to three uids.\nconst priceOf = (id) => TIER_PRICE[MOVES[id].tier];\nfunction newLobby(seed, styles, humanSeat = 0) {\n  const L = { v: 2, seed, rs: (seed * 2654435761) | 0 || 1, round: 0, uid: 1, players: [], pairs: [], ghostOf: null, last: [], over: false, outOrder: [] };\n  for (let i = 0; i < SEATS; i++) {\n    const P = { seat: i, human: i === humanSeat, style: styles[i], life: LOBBY_LIFE, gold: 0, owned: [], deck: Array(DECK_SIZE).fill(0), bench: [],\n      gear: { weapon: null, chest: null, ring: null }, bag: {}, shop: [], rerolls: 0, last: null, results: [], out: false, place: 0, wonLast: false, goal: null, income: 0 };\n    for (const id of SOLD) P.bag[id] = BAG_COPIES;\n    L.players.push(P);\n  }\n  startRound(L);\n  return L;\n}\nconst alive = (L) => L.players.filter(p => !p.out);\nconst moveOf = (P, uid) => P.owned.find(c => c.uid === uid);\n// the deck as moves: { id, rank, uid (0 for Punch), n }\nconst deckMoves = (P) => P.deck.map(u => { if (!u) return { id: 'PUNCH', rank: 1, uid: 0, n: 1 }; const c = moveOf(P, u); return { id: c.id, rank: rankOf(c.n), uid: u, n: c.n }; });\nconst benchMoves = (P) => P.bench.map(u => { const c = moveOf(P, u); return { id: c.id, rank: rankOf(c.n), uid: u, n: c.n }; });\nconst statsOf = (P) => gearStats(P.gear);\nconst fighterOfPlayer = (P, round) => fighterOf(deckMoves(P), P.gear, round);\n\nfunction drawShop(L, P) {\n  const rng = lrng(L), w = TIER_WEIGHTS[stageOf(L.round)];\n  P.shop = [];\n  for (let k = 0; k < SHOP_SIZE; k++) {\n    const left = [1, 2, 3].map(t => (w[t - 1] > 0 ? SOLD.filter(id => MOVES[id].tier === t).reduce((a, id) => a + P.bag[id], 0) : 0));\n    const tw = left.map((n, i) => (n > 0 ? w[i] : 0)), tot = tw.reduce((a, b) => a + b, 0);\n    if (!tot) { P.shop.push(null); continue; }\n    let x = rng() * tot, tier = 1; for (let i = 0; i < 3; i++) { x -= tw[i]; if (x <= 0) { tier = i + 1; break; } }\n    const ids = SOLD.filter(id => MOVES[id].tier === tier && P.bag[id] > 0);\n    let y = rng() * ids.reduce((a, id) => a + P.bag[id], 0), pick = ids[ids.length - 1];\n    for (const id of ids) { y -= P.bag[id]; if (y < 0) { pick = id; break; } }\n    P.bag[pick]--; P.shop.push(pick);\n  }\n}\nfunction returnShop(P) { for (const id of P.shop) if (id) P.bag[id]++; P.shop = []; }\n\nfunction startRound(L) {\n  L.round++;\n  const rng = lrng(L), A = alive(L);\n  for (const P of A) { P.income = incomeOf(L.round, P.wonLast); P.gold += P.income; P.rerolls = 0; returnShop(P); drawShop(L, P); }\n  // pairings: avoid last round's opponent; an odd one out fights the last fallen fighter\n  let best = null, bestBad = 1e9;\n  for (let k = 0; k < 30; k++) {\n    const ids = rng.shuffle(A.map(p => p.seat));\n    const pairs = []; let bad = 0;\n    for (let i = 0; i + 1 < ids.length; i += 2) { pairs.push([ids[i], ids[i + 1]]); const lr = L.players[ids[i]].results.at(-1); if (lr && lr.opp === ids[i + 1]) bad++; }\n    if (ids.length % 2) { const odd = ids[ids.length - 1]; const lr = L.players[odd].results.at(-1); if (lr && lr.ghost) bad += 2; pairs.push([odd, -1]); }\n    if (bad < bestBad) { best = pairs; bestBad = bad; if (!bad) break; }\n  }\n  L.pairs = best;\n  L.ghostOf = A.length % 2 ? L.outOrder.at(-1) : null;\n  L.phase = 'shop';\n}\nconst opponentOf = (L, seat) => { for (const [a, b] of L.pairs) { if (a === seat) return b; if (b === seat) return a; } return null; };\n\n// ---- moves: buy, place, sell\nconst ownedOfId = (P, id) => P.owned.find(c => c.id === id);\n// where a bought move would go with no place given: merges, else the first Punch, else the bench\nfunction autoPlace(P, id) {\n  if (ownedOfId(P, id)) return { merge: true };\n  const k = P.deck.indexOf(0); if (k >= 0) return { zone: 'deck', at: k };\n  if (P.bench.length < BENCH) return { zone: 'bench' };\n  return null;\n}\nfunction canBuy(L, P, i, to) {\n  const id = P.shop[i]; if (!id || P.gold < priceOf(id)) return false;\n  const own = ownedOfId(P, id);\n  if (own) return own.n < MAX_COPIES;\n  if (!to) return !!autoPlace(P, id);\n  if (to.zone === 'bench') return P.bench.length < BENCH;\n  if (to.zone === 'deck') { const u = P.deck[to.at]; return u === 0 || P.bench.length < BENCH; }\n  return false;\n}\n// to: { zone: 'deck', at } | { zone: 'bench' } | undefined. Returns the move bought (or merged into).\nfunction buy(L, P, i, to) {\n  if (!canBuy(L, P, i, to)) return null;\n  const id = P.shop[i], price = priceOf(id);\n  P.shop[i] = null; P.gold -= price;\n  const own = ownedOfId(P, id);\n  if (own) { own.n++; own.paid += price; return own; }\n  const c = { uid: L.uid++, id, n: 1, paid: price };\n  P.owned.push(c);\n  const place = to || autoPlace(P, id);\n  if (place.zone === 'deck') { const u = P.deck[place.at]; if (u) P.bench.push(u); P.deck[place.at] = c.uid; }\n  else P.bench.push(c.uid);\n  return c;\n}\nconst moveSellValue = (c) => Math.floor(c.paid / 2);\nfunction sellMove(L, P, uid) {\n  const c = moveOf(P, uid); if (!c) return false;\n  P.gold += moveSellValue(c); P.bag[c.id] += c.n;\n  P.owned = P.owned.filter(x => x !== c);\n  P.deck = P.deck.map(u => (u === uid ? 0 : u)); P.bench = P.bench.filter(u => u !== uid);\n  return true;\n}\n// rearranging: deck slot or bench place to deck slot or bench place; swaps when the target is filled\nfunction moveTo(P, from, to) {\n  const get = (z) => (z.zone === 'deck' ? P.deck[z.at] : P.bench[z.at]);\n  const a = get(from); if (a == null || (from.zone === 'bench' && !a)) return false;\n  if (from.zone === 'deck' && to.zone === 'deck') {\n    if (to.insert) { const d = P.deck.slice(); d.splice(from.at, 1); d.splice(Math.min(to.at, d.length), 0, a); P.deck = d; }\n    else { const b = P.deck[to.at]; P.deck[to.at] = a; P.deck[from.at] = b; }\n    return true;\n  }\n  if (from.zone === 'bench' && to.zone === 'deck') {\n    const b = P.deck[to.at]; P.deck[to.at] = a;\n    if (b) P.bench[from.at] = b; else P.bench.splice(from.at, 1);\n    return true;\n  }\n  if (from.zone === 'deck' && to.zone === 'bench') {\n    const b = P.bench[to.at];\n    if (!a) { if (b == null) return false; P.deck[from.at] = b; P.bench.splice(to.at, 1); return true; }   // a Punch is gone\n    if (b != null) { P.bench[to.at] = a; P.deck[from.at] = b; return true; }\n    if (P.bench.length >= BENCH) return false;\n    P.bench.push(a); P.deck[from.at] = 0; return true;\n  }\n  if (from.zone === 'bench' && to.zone === 'bench') { const b = P.bench.slice(); b.splice(from.at, 1); b.splice(Math.min(to.at, b.length), 0, a); P.bench = b; return true; }\n  return false;\n}\nfunction setOrder(P, uids) { if (uids.length !== DECK_SIZE) return false; P.deck = uids.slice(); return true; }\nfunction canReroll(L, P) { return P.gold >= REROLL; }\nfunction reroll(L, P) { if (!canReroll(L, P)) return false; P.gold -= REROLL; P.rerolls++; returnShop(P); drawShop(L, P); return true; }\n\n// ---- gear\nconst gearPrice = (q) => GEAR_PRICE[q];\nfunction gearCost(P, id, q) {\n  const old = P.gear[GEAR[id].slot];\n  return GEAR_PRICE[q] - (old ? sellGearValue(old.q) : 0);\n}\nfunction canBuyGear(P, id, q) {\n  const old = P.gear[GEAR[id].slot];\n  if (old && old.id === id && old.q === q) return false;\n  return P.gold >= gearCost(P, id, q);\n}\nfunction buyGear(P, id, q) {\n  if (!canBuyGear(P, id, q)) return false;\n  P.gold -= gearCost(P, id, q); P.gear[GEAR[id].slot] = { id, q };\n  return true;\n}\nfunction sellGear(P, slot) { const g = P.gear[slot]; if (!g) return false; P.gold += sellGearValue(g.q); P.gear[slot] = null; return true; }\n\n// ---- the round\nfunction lifeLoss(round, winnerHp, winnerMax) {\n  return LIFE_LOSS.base + Math.ceil(round / LIFE_LOSS.roundDiv) + Math.ceil(LIFE_LOSS.share * Math.max(0, winnerHp) / winnerMax);\n}\nconst lastOf = (P, round) => ({ round, deck: deckMoves(P).map(c => ({ id: c.id, rank: c.rank })), gear: JSON.parse(JSON.stringify(P.gear)) });\nconst fighterOfLast = (last, round) => fighterOf(last.deck, last.gear, round);\n// every pair fights; losers lose lobby life; the dead are placed. Returns this round's results.\nfunction resolveRound(L) {\n  for (const P of alive(L)) returnShop(P);\n  const res = [];\n  const ghost = L.ghostOf != null ? L.players[L.ghostOf] : null;\n  for (const [a, b] of L.pairs) {\n    const A = L.players[a], B = b >= 0 ? L.players[b] : null;\n    const fa = fighterOfPlayer(A, L.round), fb = B ? fighterOfPlayer(B, L.round) : ghost && ghost.last ? fighterOfLast(ghost.last, L.round) : fighterOf(Array(DECK_SIZE).fill({ id: 'PUNCH' }), {}, L.round);\n    const r = fight(fa, fb);\n    const row = { a, b, ghost: b < 0 ? L.ghostOf : null, winner: r.winner, hp: r.hp, max: r.max, t: r.t, sd: r.sd, loss: [0, 0], fa, fb };\n    for (const s of [0, 1]) {\n      const P = s === 0 ? A : B; if (!P) continue;\n      if (r.winner === s) continue;\n      row.loss[s] = r.winner === -1 ? LIFE_LOSS.base + Math.ceil(L.round / LIFE_LOSS.roundDiv) : lifeLoss(L.round, r.hp[1 - s], r.max[1 - s]);\n      P.life -= row.loss[s];\n    }\n    A.results.push({ round: L.round, opp: b, ghost: b < 0, won: r.winner === 0 ? 1 : r.winner === -1 ? 0.5 : 0, loss: row.loss[0] });\n    A.wonLast = r.winner === 0;\n    if (B) { B.results.push({ round: L.round, opp: a, won: r.winner === 1 ? 1 : r.winner === -1 ? 0.5 : 0, loss: row.loss[1] }); B.wonLast = r.winner === 1; }\n    res.push(row);\n  }\n  for (const P of alive(L)) P.last = lastOf(P, L.round);\n  const dead = alive(L).filter(P => P.life <= 0).sort((x, y) => x.life - y.life || x.seat - y.seat);\n  let place = alive(L).length;\n  for (const P of dead) { P.out = true; P.place = place--; L.outOrder.push(P.seat); }\n  const left = alive(L);\n  if (left.length <= 1) { L.over = true; if (left[0]) left[0].place = 1; }\n  L.last = res; L.phase = 'results';\n  return res;\n}\n\n// Gladiator bots: what they build towards (style), how they treat gold (spend early or save for a\n// better piece), how they read the lobby (fights against what the others fielded), and how they\n// order a deck (hill climbing over orders, Arena's search).\n\n\n// ------------------------------------------------------------------ styles\n// like: how much the style wants each move (0..6). gold: 'early' buys gear as soon as it pays;\n// 'save' buys gear of quality II or III only and keeps gold for it.\nconst STYLES = {\n  big: { name: 'Big hits', like: { HEAVY: 5, HAYMAKER: 6, EXEC: 6, WINDUP: 4, QUICK: 3, PARRY: 2 }, gold: 'early' },\n  many: { name: 'Many hits', like: { JABS: 5, FLURRY: 6, WHIRL: 6, WINDUP: 3, QUICK: 2, PARRY: 2 }, gold: 'save' },\n  poison: { name: 'Poison', like: { STING: 5, VENOM: 6, BLIGHT: 6, WINDUP: 3, QUICK: 3, PARRY: 3 }, gold: 'early' },\n  bigpoison: { name: 'Big hits and poison', like: { HEAVY: 4, HAYMAKER: 5, EXEC: 5, VENOM: 4, BLIGHT: 5, STING: 3, WINDUP: 3, QUICK: 2 }, gold: 'save' },\n  manypoison: { name: 'Many hits and poison', like: { JABS: 4, FLURRY: 5, WHIRL: 5, STING: 3, VENOM: 4, BLIGHT: 5, WINDUP: 2, PARRY: 2 }, gold: 'early' },\n  bigmany: { name: 'Big and many hits', like: { HEAVY: 4, HAYMAKER: 5, EXEC: 5, FLURRY: 4, WHIRL: 5, WINDUP: 3, QUICK: 2 }, gold: 'save' },\n  open: { name: 'Reader', like: {}, gold: 'early' },\n};\nconst BOT_STYLES = ['big', 'many', 'poison', 'bigpoison', 'manypoison', 'bigmany', 'open'];\n\n// ------------------------------------------------------------------ fights as values\n// win 1, loss -1, draw 0, plus the Health margin as shares of full Health\nfunction fightValue(r) { return (r.winner === 0 ? 1 : r.winner === 1 ? -1 : 0) + 0.3 * (Math.max(0, r.hp[0]) / r.max[0] - Math.max(0, r.hp[1]) / r.max[1]); }\nfunction permute(arr, rng) { const a = arr.slice(); rng.shuffle(a); return a; }\nfunction sampleOrders(deck, n, rng) {\n  const out = [], seen = new Set();\n  for (let k = 0; k < n * 4 && out.length < n; k++) {\n    const o = permute(deck, rng), key = o.map(c => c.id + c.rank).join(',');\n    if (!seen.has(key)) { seen.add(key); out.push(o); }\n  }\n  return out;\n}\n// how much one use of a move is worth with this gear (for orders and ranking, not for the fight)\nfunction strength(c, st) {\n  const m = MOVES[c.id];\n  if (m.kind === 'hit') return m.hits * hitDamage(c.id, c.rank, st);\n  if (m.kind === 'poison') return poisonOf(c.id, c.rank) * 10;\n  return 0;\n}\n// a sensible order: Wind Up before the strongest payload, Quick Feet before the slowest move,\n// Parry before the slowest move left; the rest strongest first\nfunction heuristicOrder(deck, st) {\n  const pay = deck.filter(c => MOVES[c.id].kind === 'hit' || MOVES[c.id].kind === 'poison').map(c => ({ c, pre: [] }));\n  const ups = deck.filter(c => c.id === 'WINDUP'), qs = deck.filter(c => c.id === 'QUICK'), ps = deck.filter(c => c.id === 'PARRY');\n  const groups = pay.length ? pay : [{ c: null, pre: [] }];\n  const byStr = groups.slice().sort((a, b) => (b.c ? strength(b.c, st) : 0) - (a.c ? strength(a.c, st) : 0));\n  const tm = (g) => (g.c ? moveTime(g.c.id, g.c.rank, 0) : 0);\n  const bySlow = groups.slice().sort((a, b) => tm(b) - tm(a));\n  ups.forEach((u, k) => byStr[k % byStr.length].pre.push(u));\n  qs.forEach((q, k) => bySlow[k % bySlow.length].pre.push(q));\n  for (const p of ps) { const g = bySlow.find(g => !g.pre.some(c => c.id === 'QUICK' || c.id === 'PARRY')) || bySlow[0]; g.pre.unshift(p); }\n  const out = [];\n  for (const g of byStr) { out.push(...g.pre); if (g.c) out.push(g.c); }\n  return out;\n}\n// the obvious placements, as a small bonus so the search keeps them when fights do not care\nfunction orderSense(order, st) {\n  let v = 0; const n = order.length;\n  const pay = order.filter(c => MOVES[c.id].kind === 'hit' || MOVES[c.id].kind === 'poison');\n  if (!pay.length) return 0;\n  const best = Math.max(...pay.map(c => strength(c, st))), slow = Math.max(...order.map(c => moveTime(c.id, c.rank, 0)));\n  for (let i = 0; i < n; i++) {\n    const c = order[i];\n    if (c.id === 'WINDUP') {  // the next payload after it (through Parry and Quick Feet)\n      for (let k = 1; k < n; k++) { const d = order[(i + k) % n]; if (MOVES[d.id].kind === 'hit' || MOVES[d.id].kind === 'poison') { if (strength(d, st) >= best - 1e-9) v += 1; break; } if (d.id === 'WINDUP') break; }\n    }\n    if (c.id === 'QUICK' && moveTime(order[(i + 1) % n].id, order[(i + 1) % n].rank, 0) >= slow - 1e-9) v += 1;\n    if (c.id === 'PARRY') { const d = order[(i + 1) % n]; v += moveTime(d.id, d.rank, 0) / slow; }\n  }\n  return 0.015 * v;\n}\n\n// ------------------------------------------------------------------ what a bot plays against\n// targets: [{ f, orders, w }] from the next opponent's last fight and the rest of the lobby\nconst benchCache = new Map();\nfunction benchField(round) {\n  if (benchCache.has(round)) return benchCache.get(round);\n  const st = stageOf(round);\n  const decks = [\n    ['HEAVY', 'HEAVY', 'WINDUP', st > 1 ? 'HAYMAKER' : 'PUNCH', 'PUNCH', 'PUNCH'],\n    ['JABS', 'JABS', st > 1 ? 'FLURRY' : 'JABS', 'PUNCH', 'PUNCH', 'PARRY'],\n    ['STING', 'STING', st > 1 ? 'VENOM' : 'STING', 'PUNCH', 'PUNCH', 'PUNCH'],\n  ];\n  const gear = round < 3 ? {} : { weapon: { id: 'HEAVYW', q: round < 7 ? 1 : 2 } };\n  const out = decks.map(d => fighterOf(d.map(id => ({ id, rank: round > 6 ? 2 : 1 })), gear, round));\n  benchCache.set(round, out);\n  return out;\n}\nfunction makeTargets(L, P, rng, nOrders = 3) {\n  const T = [];\n  const add = (f, w, n) => { if (f && f.deck.length) T.push({ f, orders: sampleOrders(f.deck, n, rng), w }); };\n  const lastF = (Q) => (Q && Q.last ? fighterOfLast(Q.last, L.round) : null);\n  const others = alive(L).filter(Q => Q !== P && Q.last);\n  const opp = opponentOf(L, P.seat);\n  const oppQ = opp == null ? null : opp >= 0 ? L.players[opp] : L.ghostOf != null ? L.players[L.ghostOf] : null;\n  const oppF = lastF(oppQ);\n  if (oppF) add(oppF, 0.6, nOrders);\n  const rest = rng.shuffle(others.filter(Q => Q !== oppQ)).slice(0, 3);\n  for (const Q of rest) add(lastF(Q), 0.4 / Math.max(1, rest.length), 2);\n  if (!oppF && !rest.length) for (const f of benchField(L.round)) add(f, 1, 2);\n  const W = T.reduce((a, t) => a + t.w, 0);\n  for (const t of T) t.w /= W;\n  return T;\n}\nfunction evalDeck(order, gear, T, round, style) {\n  const me = fighterOf(order, gear, round);\n  let v = 0;\n  for (const t of T) { let s = 0; for (const o of t.orders) s += fightValue(fight(me, { ...t.f, deck: o })); v += t.w * s / t.orders.length; }\n  return v + leaning(order, style) + orderSense(order, gearStats(gear));\n}\nfunction leaning(order, style) {\n  const st = STYLES[style]; if (!st) return 0;\n  let a = 0; for (const c of order) a += (st.like[c.id] || 0) / 6;\n  return 0.25 * a / order.length;\n}\n// hill climb on an order: move one move to another place\nfunction climb(order, val, maxPasses = 4) {\n  let cur = order.slice(), curV = val(cur);\n  for (let pass = 0; pass < maxPasses; pass++) {\n    let improved = false;\n    for (let i = 0; i < cur.length; i++) for (let j = 0; j < cur.length; j++) {\n      if (i === j || (cur[i].id === cur[j].id && cur[i].rank === cur[j].rank)) continue;\n      const o = cur.slice(); const [c] = o.splice(i, 1); o.splice(j, 0, c);\n      const v = val(o); if (v > curV + 1e-9) { cur = o; curV = v; improved = true; }\n    }\n    if (!improved) break;\n  }\n  return { order: cur, v: curV };\n}\n\n// ------------------------------------------------------------------ a bot's whole shop phase\n// cfg: { style, gold: 'early' | 'save', effort, prio: 'gear' | 'moves', only: { slot: piece id } }\nfunction botTurn(L, seat, cfg = {}, rngSeed = 1) {\n  const P = L.players[seat], rng = makeRng(rngSeed ^ (L.round * 1013 + seat * 7));\n  const style = cfg.style || P.style, goldWay = cfg.gold || (STYLES[style] || STYLES.open).gold;\n  const effort = cfg.effort || 1;\n  const T = makeTargets(L, P, rng, effort > 1 ? 4 : 3);\n  const val = (order, gear = P.gear) => evalDeck(order, gear, T, L.round, style);\n  const plain = (d) => d.map(c => ({ id: c.id, rank: c.rank, uid: c.uid }));\n  const income = incomeOf(L.round + 1, true) - 1;\n  const minQ = goldWay === 'save' ? 2 : 1;\n  const log = [];\n  let cur = { order: plain(deckMoves(P)) }; cur.v = val(cur.order);\n\n  // all gear options: gain if worn now with the current deck\n  const gearOpts = () => {\n    const out = [];\n    for (const id of Object.keys(GEAR)) for (let q = 1; q <= 3; q++) {\n      const slot = GEAR[id].slot, old = P.gear[slot];\n      if (old && old.id === id && old.q >= q) continue;\n      if (cfg.only && cfg.only[slot] && cfg.only[slot] !== id) continue;     // checks: this slot takes only this piece\n      const g = { ...P.gear, [slot]: { id, q } };\n      out.push({ t: 'gear', id, q, cost: gearCost(P, id, q), gain: val(cur.order, g) - cur.v });\n    }\n    return out;\n  };\n  // the piece it saves for: the best gain for the gold it costs, of the qualities its way allows\n  const pickGoal = (opts) => {\n    const ok = opts.filter(o => o.q >= minQ && o.gain > 0.02);\n    ok.sort((a, b) => (b.gain - 0.006 * b.cost) - (a.gain - 0.006 * a.cost));\n    return ok[0] || null;\n  };\n  // the best way to take a bought move: into each deck slot or onto the bench\n  const placeOpts = (id, i) => {\n    const own = P.owned.find(c => c.id === id);\n    if (own) {\n      if (own.n >= 4) return [];\n      const n = own.n + 1, rk = rankOf(n), inDeck = cur.order.some(c => c.uid === own.uid);\n      const o = cur.order.map(c => (c.uid === own.uid ? { ...c, rank: rk } : c));\n      const gain = (inDeck ? val(o) - cur.v : 0) + (rk > rankOf(own.n) ? 0.03 : 0.012);\n      return [{ t: 'buy', i, id, to: undefined, order: o, gain, price: priceOf(id), rankUp: rk > rankOf(own.n) }];\n    }\n    const out = [];\n    for (let k = 0; k < DECK_SIZE; k++) {\n      const old = cur.order[k];\n      const room = !old.uid || P.bench.length < BENCH;\n      const o = cur.order.slice(); o[k] = { id, rank: 1, uid: -1 };\n      out.push({ t: 'buy', i, id, to: { zone: 'deck', at: k }, sellOld: room ? null : old.uid, order: o, gain: val(o) - cur.v - (room ? 0 : 0.02 + 0.015 * moveOf(P, old.uid).paid), price: priceOf(id) });\n    }\n    if (P.bench.length < BENCH) out.push({ t: 'buy', i, id, to: { zone: 'bench' }, order: cur.order, gain: 0.004, price: priceOf(id) });\n    return out;\n  };\n  let goal = null, spent = 0;\n  const MOVE_BUDGET = 4;\n  for (let step = 0; step < 20; step++) {\n    const gopts = gearOpts();\n    goal = pickGoal(gopts);\n    const opts = [];\n    // a saver buys quality II or III, or swaps a piece for another of its quality at little cost\n    for (const o of gopts) if (o.cost <= P.gold && (o.q >= minQ || o.cost <= 5) && o.gain > 0.01) opts.push({ ...o, price: o.cost });\n    P.shop.forEach((id, i) => { if (id && P.gold >= priceOf(id)) for (const o of placeOpts(id, i)) opts.push(o); });\n    // checks: a lean towards gear first or moves first\n    if (cfg.prio) for (const o of opts) if ((o.t === 'gear') === (cfg.prio === 'gear')) o.gain += 0.1;\n    // the gold it may spend on moves: all of it; a saver with a piece in view spends at most\n    // MOVE_BUDGET of each round's gold on moves until the piece is bought\n    let spare = P.gold;\n    if (goldWay === 'save' && goal && goal.cost > P.gold) spare = Math.min(P.gold, Math.max(0, MOVE_BUDGET - spent));\n    // a copy that completes a rank comes first\n    const score = (o) => o.gain - 0.008 * o.price + (o.rankUp ? 1 : 0);\n    opts.sort((a, b) => score(b) - score(a));\n    const top = opts.find(o => o.gain > 0.008 && (o.t === 'gear' || o.rankUp || o.price <= spare));\n    if (top) { apply(top); continue; }\n    // nothing worth it: reroll from spare gold, a few times\n    if (canReroll(L, P) && spare >= REROLL + 2 && P.rerolls < 2 + (effort > 1 ? 1 : 0)) { reroll(L, P); spent += REROLL; log.push('reroll'); continue; }\n    break;\n  }\n  function apply(o) {\n    if (o.t === 'gear') { buyGear(P, o.id, o.q); log.push(`gear ${o.id} ${o.q}`); }\n    else {\n      if (o.sellOld) { sellMove(L, P, o.sellOld); log.push('sell'); }\n      const c = buy(L, P, o.i, o.to); log.push('buy ' + o.id); spent += o.price;\n      if (!c) return;\n    }\n    cur = { order: plain(deckMoves(P)) }; cur.v = val(cur.order);\n  }\n  P.goal = goal && goal.cost > P.gold ? { id: goal.id, q: goal.q } : null;\n  // fielding: bench moves into deck slots where they help; never a Punch while a bought move waits\n  for (let pass = 0; pass < 2; pass++) for (const b of benchMoves(P)) {\n    let best = null, bestV = cur.v + 0.003;\n    for (let k = 0; k < DECK_SIZE; k++) { const o = cur.order.slice(); o[k] = plain([b])[0]; const v = val(o); if (v > bestV) { best = k; bestV = v; } }\n    if (best != null) { swapIn(b.uid, best); }\n  }\n  for (const b of benchMoves(P)) {\n    const k = P.deck.indexOf(0); if (k < 0) break;\n    swapIn(b.uid, k);\n  }\n  function swapIn(uid, k) {\n    const old = P.deck[k]; P.deck[k] = uid; P.bench = P.bench.filter(u => u !== uid); if (old) P.bench.push(old);\n    cur = { order: plain(deckMoves(P)) }; cur.v = val(cur.order);\n  }\n  // the final order: from the current one and from the obvious one\n  const st = gearStats(P.gear);\n  let fin = climb(cur.order, val, effort > 1 ? 5 : 3);\n  const h = climb(heuristicOrder(cur.order, st), val, effort > 1 ? 5 : 3);\n  if (h.v > fin.v) fin = h;\n  P.deck = fin.order.map(c => c.uid);\n  return log;\n}\n\nself.onmessage = (e) => {\n  const { L, seats } = e.data;\n  for (const s of seats) { const P = L.players[s]; botTurn(L, s, { effort: P.style === 'open' ? 2 : 1 }, L.seed + s * 31 + L.round); }\n  self.postMessage({ L });\n};\n})();";
+// ---- src/data.js
+// Gladiator: every move, every piece of gear and every number of the economy, in one place.
+// Changing a number is a one-line edit here.
+
+// ------------------------------------------------------------------ moves
+// kind: hit (red), poison (green), guard (blue: Parry), trick (violet: Wind Up, Quick Feet).
+// pct: percent of the weapon number per hit; hits: hits per use; poison: Health per second added.
+const mkMove = (name, tier, time, kind, more = {}) => ({ name, tier, time, kind, hits: 0, pct: 0, poison: 0, ...more });
+const MOVES = {
+  PUNCH: mkMove('Punch', 0, 1.0, 'hit', { pct: 60, hits: 1 }),
+  HEAVY: mkMove('Heavy Swing', 1, 2.0, 'hit', { pct: 220, hits: 1 }),
+  JABS: mkMove('Jabs', 1, 1.2, 'hit', { pct: 40, hits: 3 }),
+  STING: mkMove('Sting', 1, 1.0, 'poison', { poison: 2 }),
+  PARRY: mkMove('Parry', 1, 0.6, 'guard'),
+  WINDUP: mkMove('Wind Up', 1, 0.8, 'trick'),
+  HAYMAKER: mkMove('Haymaker', 2, 3.0, 'hit', { pct: 450, hits: 1 }),
+  FLURRY: mkMove('Flurry', 2, 1.5, 'hit', { pct: 40, hits: 5 }),
+  VENOM: mkMove('Venom', 2, 1.2, 'poison', { poison: 4 }),
+  QUICK: mkMove('Quick Feet', 2, 0.4, 'trick'),
+  EXEC: mkMove('Executioner', 3, 4.0, 'hit', { pct: 800, hits: 1 }),
+  WHIRL: mkMove('Whirlwind', 3, 2.0, 'hit', { pct: 45, hits: 8 }),
+  BLIGHT: mkMove('Blight', 3, 1.5, 'poison', { poison: 8 }),
+};
+for (const [id, m] of Object.entries(MOVES)) m.id = id;
+const SOLD = Object.keys(MOVES).filter(id => MOVES[id].tier > 0);
+const TIER_PRICE = { 1: 2, 2: 4, 3: 6 };
+// rank from the copies held: 1 copy rank 1, 2 or 3 copies rank 2, 4 copies rank 3
+const RANK_COPIES = [0, 1, 2, 4];
+const MAX_COPIES = 4;
+const RANK_MUL = [0, 1, 1.5, 2];      // the number of a hit or poison move
+const RANK_DIV = [0, 1, 1.5, 2];      // the time of Parry, Wind Up, Quick Feet is divided by this
+const WINDUP_MUL = 2;
+const QUICK_MUL = 0.5;
+
+// ------------------------------------------------------------------ gear
+const SLOTS = ['weapon', 'chest', 'ring'];
+const GEAR_PRICE = [0, 10, 25, 50];     // by quality I, II, III
+const BARE = { wn: 10, ph: 0 };         // bare hands
+// q[1..3]: what each quality gives. wn: weapon number, ph: per-hit bonus, str, spd, arm, hpb (Health %).
+const mkGear = (name, slot, q) => ({ name, slot, q: [null, ...q] });
+const GEAR = {
+  HEAVYW: mkGear('Heavy weapon', 'weapon', [{ wn: 20 }, { wn: 30 }, { wn: 45 }]),
+  BLADES: mkGear('Light blades', 'weapon', [{ wn: 12, ph: 5 }, { wn: 18, ph: 8 }, { wn: 27, ph: 12 }]),
+  DAGGER: mkGear('Dagger', 'weapon', [{ wn: 10, spd: 30 }, { wn: 12, spd: 60 }, { wn: 15, spd: 100 }]),
+  PLATE: mkGear('Plate', 'chest', [{ arm: 40 }, { arm: 70 }, { arm: 100 }]),
+  PADDED: mkGear('Padded', 'chest', [{ hpb: 25 }, { hpb: 45 }, { hpb: 65 }]),
+  RSTR: mkGear('Ring of Strength', 'ring', [{ str: 30 }, { str: 50 }, { str: 70 }]),
+  RSPD: mkGear('Ring of Speed', 'ring', [{ spd: 20 }, { spd: 35 }, { spd: 50 }]),
+  RARM: mkGear('Ring of Armour', 'ring', [{ arm: 30 }, { arm: 50 }, { arm: 70 }]),
+  RHP: mkGear('Ring of Health', 'ring', [{ hpb: 20 }, { hpb: 35 }, { hpb: 50 }]),
+};
+for (const [id, g] of Object.entries(GEAR)) g.id = id;
+const sellGearValue = (q) => Math.floor(GEAR_PRICE[q] / 2);
+
+// ------------------------------------------------------------------ the fight
+const HEALTH_BASE = 200, HEALTH_STEP = 150;           // Health in round r: (200 + 150 (r - 1)) x (100 + bonus) / 100
+const BLEED_START = 40;                               // from this second both fighters bleed
+const BLEED_STEP = 0.01;                              // share of full Health: 1%, then 2%, 3%... every second
+
+// ------------------------------------------------------------------ the round and the shop
+const STAGES = [1, 5, 9];                             // first round of stages 1, 2, 3
+const GOLD = [0, 10, 14, 18];                         // gold at the start of each shop, by stage
+const WIN_GOLD = 2;                                   // plus this if you won your last fight
+const SHOP_SIZE = 5, REROLL = 1;
+const BAG_COPIES = 6;                                 // copies of each move in a player's own bag
+const TIER_WEIGHTS = [null, [1, 0, 0], [0.55, 0.45, 0], [0.3, 0.4, 0.3]];   // offers by tier, by stage
+const DECK_SIZE = 6, BENCH = 3;
+
+// ------------------------------------------------------------------ the lobby
+const SEATS = 8;
+const LOBBY_LIFE = 40;
+// lobby life the loser loses: base + the round / roundDiv (rounded up) + up to share x (winner's Health left / his full Health)
+const LIFE_LOSS = { base: 3, roundDiv: 1.5, share: 10 };
+
+// ---- src/engine.js
+// Gladiator: the rules. The fight (exact, no randomness) and the lobby (gold, own bag of moves,
+// shop, ranks, gear, deck and bench, pairings, lobby life). Numbers live in data.js.
+
+const rankOf = (n) => (n >= RANK_COPIES[3] ? 3 : n >= RANK_COPIES[2] ? 2 : 1);
+const stageOf = (round) => (round >= STAGES[2] ? 3 : round >= STAGES[1] ? 2 : 1);
+const healthBase = (round) => HEALTH_BASE + HEALTH_STEP * (Math.max(1, round) - 1);
+const incomeOf = (round, wonLast) => GOLD[stageOf(round)] + (wonLast ? WIN_GOLD : 0);
+
+// ------------------------------------------------------------------ stats from gear
+// gear: { weapon: {id, q} | null, chest, ring }. Returns { wn, ph, str, spd, arm, hpb }.
+function gearStats(gear) {
+  const s = { wn: BARE.wn, ph: BARE.ph, str: 0, spd: 0, arm: 0, hpb: 0 };
+  for (const slot of SLOTS) {
+    const g = gear && gear[slot]; if (!g) continue;
+    const q = GEAR[g.id].q[g.q];
+    for (const k of Object.keys(q)) { if (k === 'wn') s.wn = q.wn; else s[k] += q[k]; }
+  }
+  return s;
+}
+// a fighter for the fight: deck [{id, rank}], full Health and stats
+function fighterOf(deck, gear, round) {
+  const s = gearStats(gear);
+  return { deck: deck.map(c => ({ id: c.id, rank: c.rank || 1 })), hp: healthBase(round) * (100 + s.hpb) / 100, ...s };
+}
+
+// ------------------------------------------------------------------ one move, as numbers
+function moveTime(id, rank, spd) {
+  const m = MOVES[id];
+  const t = m.kind === 'guard' || m.kind === 'trick' ? m.time / RANK_DIV[rank] : m.time;
+  return t * 100 / (100 + (spd || 0));
+}
+// damage of one hit before the defender's Armour (doubled for Wind Up)
+function hitDamage(id, rank, f, doubled = false) {
+  const m = MOVES[id];
+  return (f.wn * m.pct / 100 + f.ph) * RANK_MUL[rank] * (doubled ? WINDUP_MUL : 1) * (100 + (f.str || 0)) / 100;
+}
+const afterArmour = (d, arm) => d * 100 / (100 + (arm || 0));
+const poisonOf = (id, rank, doubled = false) => MOVES[id].poison * RANK_MUL[rank] * (doubled ? WINDUP_MUL : 1);
+
+// ------------------------------------------------------------------ the fight
+// Both decks loop on one clock. Time is continuous; poison drains continuously; the bleed takes a
+// growing share of full Health every second from BLEED_START. Returns
+// { winner: 0 | 1 | -1, hp, max, t, sd, stats: per side { dmg: [per deck slot], poison, bleed, stopped, hitsTaken }, log? }.
+const EPS = 1e-9;
+function side(f) {
+  return {
+    f, hp: f.hp, max: f.hp, deck: f.deck, idx: 0, start: 0, end: 0, half: false, dbl: false, curHalf: false,
+    parry: null, poison: 0, lands: 0,
+    st: { dmg: f.deck.map(() => 0), poison: 0, bleed: 0, stopped: 0, hits: 0 },
+  };
+}
+function startMove(S, s, t, log) {
+  const c = S.deck[S.idx];
+  S.curHalf = S.half; S.half = false;
+  S.start = t; S.end = t + moveTime(c.id, c.rank, S.f.spd) * (S.curHalf ? QUICK_MUL : 1);
+  if (log) log.push({ t, e: 'start', side: s, i: S.idx, end: S.end, half: S.curHalf });
+}
+function fight(fa, fb, wantLog = false) {
+  const F = [side(fa), side(fb)];
+  const log = wantLog ? [] : null;
+  const snap = () => [F[0].hp, F[1].hp];
+  let t = 0, bleed = 0, nextBleed = BLEED_START, sd = false, over = false;
+  startMove(F[0], 0, 0, log); startMove(F[1], 1, 0, log);
+  for (let guard = 0; guard < 100000 && !over; guard++) {
+    let tn = Math.min(F[0].end, F[1].end, nextBleed);
+    // poison drains between events; a fighter may fall to it before the next event
+    let tDie = Infinity;
+    for (let s = 0; s < 2; s++) { const r = F[1 - s].poison; if (r > 0 && F[s].hp > 0) tDie = Math.min(tDie, t + F[s].hp / r); }
+    const dies = tDie < tn - EPS;
+    if (dies) tn = tDie;
+    const dt = tn - t;
+    for (let s = 0; s < 2; s++) { const r = F[1 - s].poison; if (r > 0) { F[s].hp -= r * dt; F[1 - s].st.poison += r * dt; } }
+    t = tn;
+    if (dies) {
+      for (const S of F) if (S.hp < 1e-6) S.hp = Math.min(0, S.hp);
+      if (log) log.push({ t, e: 'tick', hp: snap() });
+      break;
+    }
+    const land = [Math.abs(F[0].end - t) < EPS, Math.abs(F[1].end - t) < EPS];
+    // 1. Parry, Wind Up and Quick Feet of landing moves
+    for (let s = 0; s < 2; s++) if (land[s]) {
+      const S = F[s], c = S.deck[S.idx];
+      S.lands++;
+      if (log) log.push({ t, e: 'land', side: s, i: S.idx, hp: snap() });
+      if (c.id === 'PARRY') { S.parry = { by: S.lands }; if (log) log.push({ t, e: 'parry', side: s }); }
+      else if (c.id === 'WINDUP') { S.dbl = true; if (log) log.push({ t, e: 'windup', side: s }); }
+      else if (c.id === 'QUICK') { S.half = true; if (log) log.push({ t, e: 'quick', side: s }); }
+    }
+    // 2. hits and poison
+    for (let s = 0; s < 2; s++) if (land[s]) {
+      const S = F[s], D = F[1 - s], c = S.deck[S.idx], m = MOVES[c.id];
+      if (m.kind === 'hit') {
+        const dbl = S.dbl; S.dbl = false;
+        const raw = afterArmour(hitDamage(c.id, c.rank, S.f, dbl), D.f.arm);
+        let sum = 0, stopped = 0;
+        for (let k = 0; k < m.hits; k++) {
+          if (D.parry) { D.parry = null; D.st.stopped++; stopped++; continue; }
+          D.hp -= raw; sum += raw; S.st.hits++;
+        }
+        S.st.dmg[S.idx] += sum;
+        if (log) log.push({ t, e: 'hit', side: 1 - s, from: s, i: S.idx, n: sum, each: raw, k: m.hits - stopped, stopped, dbl, hp: snap() });
+      } else if (m.kind === 'poison') {
+        const dbl = S.dbl; S.dbl = false;
+        const p = poisonOf(c.id, c.rank, dbl);
+        S.poison += p;
+        if (log) log.push({ t, e: 'poison', side: 1 - s, from: s, i: S.idx, n: p, rate: S.poison, dbl, hp: snap() });
+      }
+    }
+    // 3. a Parry from before this landing is gone; the next move starts
+    for (let s = 0; s < 2; s++) if (land[s]) {
+      const S = F[s];
+      if (S.parry && S.parry.by !== S.lands) { S.parry = null; if (log) log.push({ t, e: 'parryoff', side: s }); }
+      S.idx = (S.idx + 1) % S.deck.length;
+      startMove(S, s, t, log);
+    }
+    // 4. the bleed
+    if (Math.abs(t - nextBleed) < EPS) {
+      sd = true; bleed += BLEED_STEP; nextBleed += 1;
+      for (const S of F) { const n = bleed * S.max; S.hp -= n; S.st.bleed += n; }
+      if (log) log.push({ t, e: 'bleed', share: bleed, hp: snap() });
+    }
+    if (F[0].hp <= EPS || F[1].hp <= EPS) over = true;
+  }
+  const hp = snap();
+  const winner = hp[0] > 0 && hp[1] <= 0 ? 0 : hp[1] > 0 && hp[0] <= 0 ? 1 : hp[0] > hp[1] ? 0 : hp[1] > hp[0] ? 1 : -1;
+  if (log) log.push({ t, e: 'end', winner, hp });
+  return { winner, hp, max: [F[0].max, F[1].max], t, sd, stats: [F[0].st, F[1].st], log };
+}
+
+// ------------------------------------------------------------------ randomness (lobby only)
+function makeRng(seed) {
+  let a = (seed >>> 0) || 1;
+  const r = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  r.int = (n) => Math.floor(r() * n);
+  r.pick = (arr) => arr[Math.floor(r() * arr.length)];
+  r.shuffle = (arr) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+  return r;
+}
+function lrng(L) {
+  const r = () => { L.rs = (L.rs + 0x6D2B79F5) | 0; let a = L.rs, t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  r.int = (n) => Math.floor(r() * n);
+  r.shuffle = (arr) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+  return r;
+}
+
+// ------------------------------------------------------------------ the lobby
+// The lobby is one plain object (saved as JSON). A player owns moves { uid, id, n (copies), paid };
+// his deck is six slots, each an owned uid or 0 for a Punch; his bench is up to three uids.
+const priceOf = (id) => TIER_PRICE[MOVES[id].tier];
+function newLobby(seed, styles, humanSeat = 0) {
+  const L = { v: 2, seed, rs: (seed * 2654435761) | 0 || 1, round: 0, uid: 1, players: [], pairs: [], ghostOf: null, last: [], over: false, outOrder: [] };
+  for (let i = 0; i < SEATS; i++) {
+    const P = { seat: i, human: i === humanSeat, style: styles[i], life: LOBBY_LIFE, gold: 0, owned: [], deck: Array(DECK_SIZE).fill(0), bench: [],
+      gear: { weapon: null, chest: null, ring: null }, bag: {}, shop: [], rerolls: 0, last: null, results: [], out: false, place: 0, wonLast: false, goal: null, income: 0 };
+    for (const id of SOLD) P.bag[id] = BAG_COPIES;
+    L.players.push(P);
+  }
+  startRound(L);
+  return L;
+}
+const alive = (L) => L.players.filter(p => !p.out);
+const moveOf = (P, uid) => P.owned.find(c => c.uid === uid);
+// the deck as moves: { id, rank, uid (0 for Punch), n }
+const deckMoves = (P) => P.deck.map(u => { if (!u) return { id: 'PUNCH', rank: 1, uid: 0, n: 1 }; const c = moveOf(P, u); return { id: c.id, rank: rankOf(c.n), uid: u, n: c.n }; });
+const benchMoves = (P) => P.bench.map(u => { const c = moveOf(P, u); return { id: c.id, rank: rankOf(c.n), uid: u, n: c.n }; });
+const statsOf = (P) => gearStats(P.gear);
+const fighterOfPlayer = (P, round) => fighterOf(deckMoves(P), P.gear, round);
+
+function drawShop(L, P) {
+  const rng = lrng(L), w = TIER_WEIGHTS[stageOf(L.round)];
+  P.shop = [];
+  for (let k = 0; k < SHOP_SIZE; k++) {
+    const left = [1, 2, 3].map(t => (w[t - 1] > 0 ? SOLD.filter(id => MOVES[id].tier === t).reduce((a, id) => a + P.bag[id], 0) : 0));
+    const tw = left.map((n, i) => (n > 0 ? w[i] : 0)), tot = tw.reduce((a, b) => a + b, 0);
+    if (!tot) { P.shop.push(null); continue; }
+    let x = rng() * tot, tier = 1; for (let i = 0; i < 3; i++) { x -= tw[i]; if (x <= 0) { tier = i + 1; break; } }
+    const ids = SOLD.filter(id => MOVES[id].tier === tier && P.bag[id] > 0);
+    let y = rng() * ids.reduce((a, id) => a + P.bag[id], 0), pick = ids[ids.length - 1];
+    for (const id of ids) { y -= P.bag[id]; if (y < 0) { pick = id; break; } }
+    P.bag[pick]--; P.shop.push(pick);
+  }
+}
+function returnShop(P) { for (const id of P.shop) if (id) P.bag[id]++; P.shop = []; }
+
+function startRound(L) {
+  L.round++;
+  const rng = lrng(L), A = alive(L);
+  for (const P of A) { P.income = incomeOf(L.round, P.wonLast); P.gold += P.income; P.rerolls = 0; returnShop(P); drawShop(L, P); }
+  // pairings: avoid last round's opponent; an odd one out fights the last fallen fighter
+  let best = null, bestBad = 1e9;
+  for (let k = 0; k < 30; k++) {
+    const ids = rng.shuffle(A.map(p => p.seat));
+    const pairs = []; let bad = 0;
+    for (let i = 0; i + 1 < ids.length; i += 2) { pairs.push([ids[i], ids[i + 1]]); const lr = L.players[ids[i]].results.at(-1); if (lr && lr.opp === ids[i + 1]) bad++; }
+    if (ids.length % 2) { const odd = ids[ids.length - 1]; const lr = L.players[odd].results.at(-1); if (lr && lr.ghost) bad += 2; pairs.push([odd, -1]); }
+    if (bad < bestBad) { best = pairs; bestBad = bad; if (!bad) break; }
+  }
+  L.pairs = best;
+  L.ghostOf = A.length % 2 ? L.outOrder.at(-1) : null;
+  L.phase = 'shop';
+}
+const opponentOf = (L, seat) => { for (const [a, b] of L.pairs) { if (a === seat) return b; if (b === seat) return a; } return null; };
+
+// ---- moves: buy, place, sell
+const ownedOfId = (P, id) => P.owned.find(c => c.id === id);
+// where a bought move would go with no place given: merges, else the first Punch, else the bench
+function autoPlace(P, id) {
+  if (ownedOfId(P, id)) return { merge: true };
+  const k = P.deck.indexOf(0); if (k >= 0) return { zone: 'deck', at: k };
+  if (P.bench.length < BENCH) return { zone: 'bench' };
+  return null;
+}
+function canBuy(L, P, i, to) {
+  const id = P.shop[i]; if (!id || P.gold < priceOf(id)) return false;
+  const own = ownedOfId(P, id);
+  if (own) return own.n < MAX_COPIES;
+  if (!to) return !!autoPlace(P, id);
+  if (to.zone === 'bench') return P.bench.length < BENCH;
+  if (to.zone === 'deck') { const u = P.deck[to.at]; return u === 0 || P.bench.length < BENCH; }
+  return false;
+}
+// to: { zone: 'deck', at } | { zone: 'bench' } | undefined. Returns the move bought (or merged into).
+function buy(L, P, i, to) {
+  if (!canBuy(L, P, i, to)) return null;
+  const id = P.shop[i], price = priceOf(id);
+  P.shop[i] = null; P.gold -= price;
+  const own = ownedOfId(P, id);
+  if (own) { own.n++; own.paid += price; return own; }
+  const c = { uid: L.uid++, id, n: 1, paid: price };
+  P.owned.push(c);
+  const place = to || autoPlace(P, id);
+  if (place.zone === 'deck') { const u = P.deck[place.at]; if (u) P.bench.push(u); P.deck[place.at] = c.uid; }
+  else P.bench.push(c.uid);
+  return c;
+}
+const moveSellValue = (c) => Math.floor(c.paid / 2);
+function sellMove(L, P, uid) {
+  const c = moveOf(P, uid); if (!c) return false;
+  P.gold += moveSellValue(c); P.bag[c.id] += c.n;
+  P.owned = P.owned.filter(x => x !== c);
+  P.deck = P.deck.map(u => (u === uid ? 0 : u)); P.bench = P.bench.filter(u => u !== uid);
+  return true;
+}
+// rearranging: deck slot or bench place to deck slot or bench place; swaps when the target is filled
+function moveTo(P, from, to) {
+  const get = (z) => (z.zone === 'deck' ? P.deck[z.at] : P.bench[z.at]);
+  const a = get(from); if (a == null || (from.zone === 'bench' && !a)) return false;
+  if (from.zone === 'deck' && to.zone === 'deck') {
+    if (to.insert) { const d = P.deck.slice(); d.splice(from.at, 1); d.splice(Math.min(to.at, d.length), 0, a); P.deck = d; }
+    else { const b = P.deck[to.at]; P.deck[to.at] = a; P.deck[from.at] = b; }
+    return true;
+  }
+  if (from.zone === 'bench' && to.zone === 'deck') {
+    const b = P.deck[to.at]; P.deck[to.at] = a;
+    if (b) P.bench[from.at] = b; else P.bench.splice(from.at, 1);
+    return true;
+  }
+  if (from.zone === 'deck' && to.zone === 'bench') {
+    const b = P.bench[to.at];
+    if (!a) { if (b == null) return false; P.deck[from.at] = b; P.bench.splice(to.at, 1); return true; }   // a Punch is gone
+    if (b != null) { P.bench[to.at] = a; P.deck[from.at] = b; return true; }
+    if (P.bench.length >= BENCH) return false;
+    P.bench.push(a); P.deck[from.at] = 0; return true;
+  }
+  if (from.zone === 'bench' && to.zone === 'bench') { const b = P.bench.slice(); b.splice(from.at, 1); b.splice(Math.min(to.at, b.length), 0, a); P.bench = b; return true; }
+  return false;
+}
+function setOrder(P, uids) { if (uids.length !== DECK_SIZE) return false; P.deck = uids.slice(); return true; }
+function canReroll(L, P) { return P.gold >= REROLL; }
+function reroll(L, P) { if (!canReroll(L, P)) return false; P.gold -= REROLL; P.rerolls++; returnShop(P); drawShop(L, P); return true; }
+
+// ---- gear
+const gearPrice = (q) => GEAR_PRICE[q];
+function gearCost(P, id, q) {
+  const old = P.gear[GEAR[id].slot];
+  return GEAR_PRICE[q] - (old ? sellGearValue(old.q) : 0);
+}
+function canBuyGear(P, id, q) {
+  const old = P.gear[GEAR[id].slot];
+  if (old && old.id === id && old.q === q) return false;
+  return P.gold >= gearCost(P, id, q);
+}
+function buyGear(P, id, q) {
+  if (!canBuyGear(P, id, q)) return false;
+  P.gold -= gearCost(P, id, q); P.gear[GEAR[id].slot] = { id, q };
+  return true;
+}
+function sellGear(P, slot) { const g = P.gear[slot]; if (!g) return false; P.gold += sellGearValue(g.q); P.gear[slot] = null; return true; }
+
+// ---- the round
+function lifeLoss(round, winnerHp, winnerMax) {
+  return LIFE_LOSS.base + Math.ceil(round / LIFE_LOSS.roundDiv) + Math.ceil(LIFE_LOSS.share * Math.max(0, winnerHp) / winnerMax);
+}
+const lastOf = (P, round) => ({ round, deck: deckMoves(P).map(c => ({ id: c.id, rank: c.rank })), gear: JSON.parse(JSON.stringify(P.gear)) });
+const fighterOfLast = (last, round) => fighterOf(last.deck, last.gear, round);
+// every pair fights; losers lose lobby life; the dead are placed. Returns this round's results.
+function resolveRound(L) {
+  for (const P of alive(L)) returnShop(P);
+  const res = [];
+  const ghost = L.ghostOf != null ? L.players[L.ghostOf] : null;
+  for (const [a, b] of L.pairs) {
+    const A = L.players[a], B = b >= 0 ? L.players[b] : null;
+    const fa = fighterOfPlayer(A, L.round), fb = B ? fighterOfPlayer(B, L.round) : ghost && ghost.last ? fighterOfLast(ghost.last, L.round) : fighterOf(Array(DECK_SIZE).fill({ id: 'PUNCH' }), {}, L.round);
+    const r = fight(fa, fb);
+    const row = { a, b, ghost: b < 0 ? L.ghostOf : null, winner: r.winner, hp: r.hp, max: r.max, t: r.t, sd: r.sd, loss: [0, 0], fa, fb };
+    for (const s of [0, 1]) {
+      const P = s === 0 ? A : B; if (!P) continue;
+      if (r.winner === s) continue;
+      row.loss[s] = r.winner === -1 ? LIFE_LOSS.base + Math.ceil(L.round / LIFE_LOSS.roundDiv) : lifeLoss(L.round, r.hp[1 - s], r.max[1 - s]);
+      P.life -= row.loss[s];
+    }
+    A.results.push({ round: L.round, opp: b, ghost: b < 0, won: r.winner === 0 ? 1 : r.winner === -1 ? 0.5 : 0, loss: row.loss[0] });
+    A.wonLast = r.winner === 0;
+    if (B) { B.results.push({ round: L.round, opp: a, won: r.winner === 1 ? 1 : r.winner === -1 ? 0.5 : 0, loss: row.loss[1] }); B.wonLast = r.winner === 1; }
+    res.push(row);
+  }
+  for (const P of alive(L)) P.last = lastOf(P, L.round);
+  const dead = alive(L).filter(P => P.life <= 0).sort((x, y) => x.life - y.life || x.seat - y.seat);
+  let place = alive(L).length;
+  for (const P of dead) { P.out = true; P.place = place--; L.outOrder.push(P.seat); }
+  const left = alive(L);
+  if (left.length <= 1) { L.over = true; if (left[0]) left[0].place = 1; }
+  L.last = res; L.phase = 'results';
+  return res;
+}
+
+// ---- src/bot.js
+// Gladiator bots: what they build towards (style), how they treat gold (spend early or save for a
+// better piece), how they read the lobby (fights against what the others fielded), and how they
+// order a deck (hill climbing over orders, Arena's search).
+
+
+// ------------------------------------------------------------------ styles
+// like: how much the style wants each move (0..6). gold: 'early' buys gear as soon as it pays;
+// 'save' buys gear of quality II or III only and keeps gold for it.
+const STYLES = {
+  big: { name: 'Big hits', like: { HEAVY: 5, HAYMAKER: 6, EXEC: 6, WINDUP: 4, QUICK: 3, PARRY: 2 }, gold: 'early' },
+  many: { name: 'Many hits', like: { JABS: 5, FLURRY: 6, WHIRL: 6, WINDUP: 3, QUICK: 2, PARRY: 2 }, gold: 'save' },
+  poison: { name: 'Poison', like: { STING: 5, VENOM: 6, BLIGHT: 6, WINDUP: 3, QUICK: 3, PARRY: 3 }, gold: 'early' },
+  bigpoison: { name: 'Big hits and poison', like: { HEAVY: 4, HAYMAKER: 5, EXEC: 5, VENOM: 4, BLIGHT: 5, STING: 3, WINDUP: 3, QUICK: 2 }, gold: 'save' },
+  manypoison: { name: 'Many hits and poison', like: { JABS: 4, FLURRY: 5, WHIRL: 5, STING: 3, VENOM: 4, BLIGHT: 5, WINDUP: 2, PARRY: 2 }, gold: 'early' },
+  bigmany: { name: 'Big and many hits', like: { HEAVY: 4, HAYMAKER: 5, EXEC: 5, FLURRY: 4, WHIRL: 5, WINDUP: 3, QUICK: 2 }, gold: 'save' },
+  open: { name: 'Reader', like: {}, gold: 'early' },
+};
+const BOT_STYLES = ['big', 'many', 'poison', 'bigpoison', 'manypoison', 'bigmany', 'open'];
+
+// ------------------------------------------------------------------ fights as values
+// win 1, loss -1, draw 0, plus the Health margin as shares of full Health
+function fightValue(r) { return (r.winner === 0 ? 1 : r.winner === 1 ? -1 : 0) + 0.3 * (Math.max(0, r.hp[0]) / r.max[0] - Math.max(0, r.hp[1]) / r.max[1]); }
+function permute(arr, rng) { const a = arr.slice(); rng.shuffle(a); return a; }
+function sampleOrders(deck, n, rng) {
+  const out = [], seen = new Set();
+  for (let k = 0; k < n * 4 && out.length < n; k++) {
+    const o = permute(deck, rng), key = o.map(c => c.id + c.rank).join(',');
+    if (!seen.has(key)) { seen.add(key); out.push(o); }
+  }
+  return out;
+}
+// how much one use of a move is worth with this gear (for orders and ranking, not for the fight)
+function strength(c, st) {
+  const m = MOVES[c.id];
+  if (m.kind === 'hit') return m.hits * hitDamage(c.id, c.rank, st);
+  if (m.kind === 'poison') return poisonOf(c.id, c.rank) * 10;
+  return 0;
+}
+// a sensible order: Wind Up before the strongest payload, Quick Feet before the slowest move,
+// Parry before the slowest move left; the rest strongest first
+function heuristicOrder(deck, st) {
+  const pay = deck.filter(c => MOVES[c.id].kind === 'hit' || MOVES[c.id].kind === 'poison').map(c => ({ c, pre: [] }));
+  const ups = deck.filter(c => c.id === 'WINDUP'), qs = deck.filter(c => c.id === 'QUICK'), ps = deck.filter(c => c.id === 'PARRY');
+  const groups = pay.length ? pay : [{ c: null, pre: [] }];
+  const byStr = groups.slice().sort((a, b) => (b.c ? strength(b.c, st) : 0) - (a.c ? strength(a.c, st) : 0));
+  const tm = (g) => (g.c ? moveTime(g.c.id, g.c.rank, 0) : 0);
+  const bySlow = groups.slice().sort((a, b) => tm(b) - tm(a));
+  ups.forEach((u, k) => byStr[k % byStr.length].pre.push(u));
+  qs.forEach((q, k) => bySlow[k % bySlow.length].pre.push(q));
+  for (const p of ps) { const g = bySlow.find(g => !g.pre.some(c => c.id === 'QUICK' || c.id === 'PARRY')) || bySlow[0]; g.pre.unshift(p); }
+  const out = [];
+  for (const g of byStr) { out.push(...g.pre); if (g.c) out.push(g.c); }
+  return out;
+}
+// the obvious placements, as a small bonus so the search keeps them when fights do not care
+function orderSense(order, st) {
+  let v = 0; const n = order.length;
+  const pay = order.filter(c => MOVES[c.id].kind === 'hit' || MOVES[c.id].kind === 'poison');
+  if (!pay.length) return 0;
+  const best = Math.max(...pay.map(c => strength(c, st))), slow = Math.max(...order.map(c => moveTime(c.id, c.rank, 0)));
+  for (let i = 0; i < n; i++) {
+    const c = order[i];
+    if (c.id === 'WINDUP') {  // the next payload after it (through Parry and Quick Feet)
+      for (let k = 1; k < n; k++) { const d = order[(i + k) % n]; if (MOVES[d.id].kind === 'hit' || MOVES[d.id].kind === 'poison') { if (strength(d, st) >= best - 1e-9) v += 1; break; } if (d.id === 'WINDUP') break; }
+    }
+    if (c.id === 'QUICK' && moveTime(order[(i + 1) % n].id, order[(i + 1) % n].rank, 0) >= slow - 1e-9) v += 1;
+    if (c.id === 'PARRY') { const d = order[(i + 1) % n]; v += moveTime(d.id, d.rank, 0) / slow; }
+  }
+  return 0.015 * v;
+}
+
+// ------------------------------------------------------------------ what a bot plays against
+// targets: [{ f, orders, w }] from the next opponent's last fight and the rest of the lobby
+const benchCache = new Map();
+function benchField(round) {
+  if (benchCache.has(round)) return benchCache.get(round);
+  const st = stageOf(round);
+  const decks = [
+    ['HEAVY', 'HEAVY', 'WINDUP', st > 1 ? 'HAYMAKER' : 'PUNCH', 'PUNCH', 'PUNCH'],
+    ['JABS', 'JABS', st > 1 ? 'FLURRY' : 'JABS', 'PUNCH', 'PUNCH', 'PARRY'],
+    ['STING', 'STING', st > 1 ? 'VENOM' : 'STING', 'PUNCH', 'PUNCH', 'PUNCH'],
+  ];
+  const gear = round < 3 ? {} : { weapon: { id: 'HEAVYW', q: round < 7 ? 1 : 2 } };
+  const out = decks.map(d => fighterOf(d.map(id => ({ id, rank: round > 6 ? 2 : 1 })), gear, round));
+  benchCache.set(round, out);
+  return out;
+}
+function makeTargets(L, P, rng, nOrders = 3) {
+  const T = [];
+  const add = (f, w, n) => { if (f && f.deck.length) T.push({ f, orders: sampleOrders(f.deck, n, rng), w }); };
+  const lastF = (Q) => (Q && Q.last ? fighterOfLast(Q.last, L.round) : null);
+  const others = alive(L).filter(Q => Q !== P && Q.last);
+  const opp = opponentOf(L, P.seat);
+  const oppQ = opp == null ? null : opp >= 0 ? L.players[opp] : L.ghostOf != null ? L.players[L.ghostOf] : null;
+  const oppF = lastF(oppQ);
+  if (oppF) add(oppF, 0.6, nOrders);
+  const rest = rng.shuffle(others.filter(Q => Q !== oppQ)).slice(0, 3);
+  for (const Q of rest) add(lastF(Q), 0.4 / Math.max(1, rest.length), 2);
+  if (!oppF && !rest.length) for (const f of benchField(L.round)) add(f, 1, 2);
+  const W = T.reduce((a, t) => a + t.w, 0);
+  for (const t of T) t.w /= W;
+  return T;
+}
+function evalDeck(order, gear, T, round, style) {
+  const me = fighterOf(order, gear, round);
+  let v = 0;
+  for (const t of T) { let s = 0; for (const o of t.orders) s += fightValue(fight(me, { ...t.f, deck: o })); v += t.w * s / t.orders.length; }
+  return v + leaning(order, style) + orderSense(order, gearStats(gear));
+}
+function leaning(order, style) {
+  const st = STYLES[style]; if (!st) return 0;
+  let a = 0; for (const c of order) a += (st.like[c.id] || 0) / 6;
+  return 0.25 * a / order.length;
+}
+// hill climb on an order: move one move to another place
+function climb(order, val, maxPasses = 4) {
+  let cur = order.slice(), curV = val(cur);
+  for (let pass = 0; pass < maxPasses; pass++) {
+    let improved = false;
+    for (let i = 0; i < cur.length; i++) for (let j = 0; j < cur.length; j++) {
+      if (i === j || (cur[i].id === cur[j].id && cur[i].rank === cur[j].rank)) continue;
+      const o = cur.slice(); const [c] = o.splice(i, 1); o.splice(j, 0, c);
+      const v = val(o); if (v > curV + 1e-9) { cur = o; curV = v; improved = true; }
+    }
+    if (!improved) break;
+  }
+  return { order: cur, v: curV };
+}
+
+// ------------------------------------------------------------------ a bot's whole shop phase
+// cfg: { style, gold: 'early' | 'save', effort, prio: 'gear' | 'moves', only: { slot: piece id } }
+function botTurn(L, seat, cfg = {}, rngSeed = 1) {
+  const P = L.players[seat], rng = makeRng(rngSeed ^ (L.round * 1013 + seat * 7));
+  const style = cfg.style || P.style, goldWay = cfg.gold || (STYLES[style] || STYLES.open).gold;
+  const effort = cfg.effort || 1;
+  const T = makeTargets(L, P, rng, effort > 1 ? 4 : 3);
+  const val = (order, gear = P.gear) => evalDeck(order, gear, T, L.round, style);
+  const plain = (d) => d.map(c => ({ id: c.id, rank: c.rank, uid: c.uid }));
+  const income = incomeOf(L.round + 1, true) - 1;
+  const minQ = goldWay === 'save' ? 2 : 1;
+  const log = [];
+  let cur = { order: plain(deckMoves(P)) }; cur.v = val(cur.order);
+
+  // all gear options: gain if worn now with the current deck
+  const gearOpts = () => {
+    const out = [];
+    for (const id of Object.keys(GEAR)) for (let q = 1; q <= 3; q++) {
+      const slot = GEAR[id].slot, old = P.gear[slot];
+      if (old && old.id === id && old.q >= q) continue;
+      if (cfg.only && cfg.only[slot] && cfg.only[slot] !== id) continue;     // checks: this slot takes only this piece
+      const g = { ...P.gear, [slot]: { id, q } };
+      out.push({ t: 'gear', id, q, cost: gearCost(P, id, q), gain: val(cur.order, g) - cur.v });
+    }
+    return out;
+  };
+  // the piece it saves for: the best gain for the gold it costs, of the qualities its way allows
+  const pickGoal = (opts) => {
+    const ok = opts.filter(o => o.q >= minQ && o.gain > 0.02);
+    ok.sort((a, b) => (b.gain - 0.006 * b.cost) - (a.gain - 0.006 * a.cost));
+    return ok[0] || null;
+  };
+  // the best way to take a bought move: into each deck slot or onto the bench
+  const placeOpts = (id, i) => {
+    const own = P.owned.find(c => c.id === id);
+    if (own) {
+      if (own.n >= 4) return [];
+      const n = own.n + 1, rk = rankOf(n), inDeck = cur.order.some(c => c.uid === own.uid);
+      const o = cur.order.map(c => (c.uid === own.uid ? { ...c, rank: rk } : c));
+      const gain = (inDeck ? val(o) - cur.v : 0) + (rk > rankOf(own.n) ? 0.03 : 0.012);
+      return [{ t: 'buy', i, id, to: undefined, order: o, gain, price: priceOf(id), rankUp: rk > rankOf(own.n) }];
+    }
+    const out = [];
+    for (let k = 0; k < DECK_SIZE; k++) {
+      const old = cur.order[k];
+      const room = !old.uid || P.bench.length < BENCH;
+      const o = cur.order.slice(); o[k] = { id, rank: 1, uid: -1 };
+      out.push({ t: 'buy', i, id, to: { zone: 'deck', at: k }, sellOld: room ? null : old.uid, order: o, gain: val(o) - cur.v - (room ? 0 : 0.02 + 0.015 * moveOf(P, old.uid).paid), price: priceOf(id) });
+    }
+    if (P.bench.length < BENCH) out.push({ t: 'buy', i, id, to: { zone: 'bench' }, order: cur.order, gain: 0.004, price: priceOf(id) });
+    return out;
+  };
+  let goal = null, spent = 0;
+  const MOVE_BUDGET = 4;
+  for (let step = 0; step < 20; step++) {
+    const gopts = gearOpts();
+    goal = pickGoal(gopts);
+    const opts = [];
+    // a saver buys quality II or III, or swaps a piece for another of its quality at little cost
+    for (const o of gopts) if (o.cost <= P.gold && (o.q >= minQ || o.cost <= 5) && o.gain > 0.01) opts.push({ ...o, price: o.cost });
+    P.shop.forEach((id, i) => { if (id && P.gold >= priceOf(id)) for (const o of placeOpts(id, i)) opts.push(o); });
+    // checks: a lean towards gear first or moves first
+    if (cfg.prio) for (const o of opts) if ((o.t === 'gear') === (cfg.prio === 'gear')) o.gain += 0.1;
+    // the gold it may spend on moves: all of it; a saver with a piece in view spends at most
+    // MOVE_BUDGET of each round's gold on moves until the piece is bought
+    let spare = P.gold;
+    if (goldWay === 'save' && goal && goal.cost > P.gold) spare = Math.min(P.gold, Math.max(0, MOVE_BUDGET - spent));
+    // a copy that completes a rank comes first
+    const score = (o) => o.gain - 0.008 * o.price + (o.rankUp ? 1 : 0);
+    opts.sort((a, b) => score(b) - score(a));
+    const top = opts.find(o => o.gain > 0.008 && (o.t === 'gear' || o.rankUp || o.price <= spare));
+    if (top) { apply(top); continue; }
+    // nothing worth it: reroll from spare gold, a few times
+    if (canReroll(L, P) && spare >= REROLL + 2 && P.rerolls < 2 + (effort > 1 ? 1 : 0)) { reroll(L, P); spent += REROLL; log.push('reroll'); continue; }
+    break;
+  }
+  function apply(o) {
+    if (o.t === 'gear') { buyGear(P, o.id, o.q); log.push(`gear ${o.id} ${o.q}`); }
+    else {
+      if (o.sellOld) { sellMove(L, P, o.sellOld); log.push('sell'); }
+      const c = buy(L, P, o.i, o.to); log.push('buy ' + o.id); spent += o.price;
+      if (!c) return;
+    }
+    cur = { order: plain(deckMoves(P)) }; cur.v = val(cur.order);
+  }
+  P.goal = goal && goal.cost > P.gold ? { id: goal.id, q: goal.q } : null;
+  // fielding: bench moves into deck slots where they help; never a Punch while a bought move waits
+  for (let pass = 0; pass < 2; pass++) for (const b of benchMoves(P)) {
+    let best = null, bestV = cur.v + 0.003;
+    for (let k = 0; k < DECK_SIZE; k++) { const o = cur.order.slice(); o[k] = plain([b])[0]; const v = val(o); if (v > bestV) { best = k; bestV = v; } }
+    if (best != null) { swapIn(b.uid, best); }
+  }
+  for (const b of benchMoves(P)) {
+    const k = P.deck.indexOf(0); if (k < 0) break;
+    swapIn(b.uid, k);
+  }
+  function swapIn(uid, k) {
+    const old = P.deck[k]; P.deck[k] = uid; P.bench = P.bench.filter(u => u !== uid); if (old) P.bench.push(old);
+    cur = { order: plain(deckMoves(P)) }; cur.v = val(cur.order);
+  }
+  // the final order: from the current one and from the obvious one
+  const st = gearStats(P.gear);
+  let fin = climb(cur.order, val, effort > 1 ? 5 : 3);
+  const h = climb(heuristicOrder(cur.order, st), val, effort > 1 ? 5 : 3);
+  if (h.v > fin.v) fin = h;
+  P.deck = fin.order.map(c => c.uid);
+  return log;
+}
+
+// ---- src/ui.js
+// Gladiator as a game screen. Screens: the fighter and the shop, the armoury, the fight, the fight's
+// account, the round's results, the end. The fight is computed in full by the engine, then replayed
+// from its event log on one clock.
+
+
+
+const $ = (id) => document.getElementById(id);
+const FAST = /fast/.test(location.hash);
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const R = (x) => Math.round(x);
+
+// ------------------------------------------------------------------ icons
+const I = {
+  clock: (f) => { const a = Math.min(0.999, f) * 2 * Math.PI, x = 12 + 8 * Math.sin(a), y = 12 - 8 * Math.cos(a);
+    return `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 12 L12 4 A8 8 0 ${a > Math.PI ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)} Z" fill="currentColor"/></svg>`; },
+  shield: '<svg viewBox="0 0 24 24"><path d="M12 2 L20.5 5.5 V11.5 C20.5 16.6 16.9 20.4 12 22 C7.1 20.4 3.5 16.6 3.5 11.5 V5.5 Z" fill="currentColor"/></svg>',
+  arm: '<svg viewBox="0 0 24 24"><path d="M4 4h16v6c0 6-4 9.5-8 11.5C8 19.5 4 16 4 10z M7.5 7.5v2.5c0 4 2 6.3 4.5 7.7 2.5-1.4 4.5-3.7 4.5-7.7V7.5z" fill="currentColor" fill-rule="evenodd"/></svg>',
+  str: '<svg viewBox="0 0 24 24"><path d="M12 1 L14.6 8.2 L22 8.6 L16.2 13.3 L18.2 20.6 L12 16.5 L5.8 20.6 L7.8 13.3 L2 8.6 L9.4 8.2 Z" fill="currentColor"/></svg>',
+  spd: '<svg viewBox="0 0 24 24"><path d="M3 4 L11 12 L3 20 L3 15 L6 12 L3 9 Z M12 4 L20 12 L12 20 L12 15 L15 12 L12 9 Z" fill="currentColor"/></svg>',
+  heart: '<svg viewBox="0 0 24 24"><path d="M12 21 C5 16 2 12.5 2 8.5 C2 5.4 4.4 3 7.3 3 C9.3 3 11 4.1 12 5.8 C13 4.1 14.7 3 16.7 3 C19.6 3 22 5.4 22 8.5 C22 12.5 19 16 12 21 Z" fill="currentColor"/></svg>',
+  sword: '<svg viewBox="0 0 24 24"><path d="M19.5 2 L22 2 L22 4.5 L10.5 16 L8 13.5 Z M6.2 12.6 L11.4 17.8 L9.9 19.3 L8.3 17.7 L4.6 21.4 L2.6 19.4 L6.3 15.7 L4.7 14.1 Z" fill="currentColor"/></svg>',
+  drop: '<svg viewBox="0 0 24 24"><path d="M12 2 C12 2 5 10 5 14.5 A7 7 0 0 0 19 14.5 C19 10 12 2 12 2 Z" fill="currentColor"/></svg>',
+  ring: '<svg viewBox="0 0 24 24"><path d="M12 7a7.5 7.5 0 1 1 0 15a7.5 7.5 0 1 1 0-15z M12 10a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9z M9 2h6l2 3.5-5 3-5-3z" fill="currentColor" fill-rule="evenodd"/></svg>',
+  chest: '<svg viewBox="0 0 24 24"><path d="M7 2 L9.5 4.5 H14.5 L17 2 L22 5 L20 11 L18 10.5 V21 H6 V10.5 L4 11 L2 5 Z" fill="currentColor"/></svg>',
+  up: '<svg viewBox="0 0 24 24"><path d="M12 3 L21 13 H15 V21 H9 V13 H3 Z" fill="currentColor"/></svg>',
+  half: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20z" fill="currentColor"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  x2: '<svg viewBox="0 0 24 24"><path d="M3 20 L10 4 L13 4 L6 20 Z M11 20 L18 4 L21 4 L14 20 Z" fill="currentColor"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M7 4 L20 12 L7 20 Z" fill="currentColor"/></svg>',
+  fast: '<svg viewBox="0 0 24 24"><path d="M2 5 L11 12 L2 19 Z M12 5 L21 12 L12 19 Z" fill="currentColor"/></svg>',
+  skip: '<svg viewBox="0 0 24 24"><path d="M3 5 L12 12 L3 19 Z M12 5 L19 10.5 V5 H22 V19 H19 V13.5 L12 19 Z" fill="currentColor"/></svg>',
+  book: '<svg viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5z M8 9h8v1.8H8z M8 12.6h8v1.8H8z M8 16.2h5v1.8H8z" fill="currentColor" fill-rule="evenodd"/></svg>',
+  swords: '<svg viewBox="0 0 24 24"><path d="M3 3 L9 3 L19 13 L21 11 L22 12 L19.5 14.5 L22 17 L20 19 L17.5 16.5 L15 19 L14 18 L16 16 L6 6 Z M21 3 L15 3 L11.5 6.5 L14.5 9.5 Z M3 21 L5 19 L2.5 16.5 L3.5 15.5 L6 18 L8.5 15.5 L9.5 16.5 L7 19 L9 21 L7.5 22.5 Z" fill="currentColor"/></svg>',
+  again: '<svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1-7.7 10h2.6A5.5 5.5 0 1 0 12 6.5V10L6.5 5.25 12 0.5z" fill="currentColor"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M5 7 L7 5 L12 10 L17 5 L19 7 L14 12 L19 17 L17 19 L12 14 L7 19 L5 17 L10 12 Z" fill="currentColor"/></svg>',
+  stop: '<svg viewBox="0 0 24 24"><path d="M12 2 L20.5 5.5 V11.5 C20.5 16.6 16.9 20.4 12 22 C7.1 20.4 3.5 16.6 3.5 11.5 V5.5 Z" fill="currentColor"/><path d="M7 7 L17 17 M17 7 L7 17" stroke="#0e1117" stroke-width="2.6"/></svg>',
+};
+const SLOT_ICON = { weapon: I.sword, chest: I.chest, ring: I.ring };
+const STAT = { hp: ['heart', 'Health'], wn: ['sword', 'Weapon'], str: ['str', 'Strength'], spd: ['spd', 'Speed'], arm: ['arm', 'Armour'] };
+// eight fighters: a colour pair and a sigil each; 0 is always the player
+const LOOK = [
+  { c1: '#3fd0cf', c2: '#1b7f86', sig: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>' },
+  { c1: '#b383f2', c2: '#5f3c99', sig: '<svg viewBox="0 0 24 24"><path d="M12 2 L22 20 H2 Z"/></svg>' },
+  { c1: '#ef7aa6', c2: '#93345d', sig: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>' },
+  { c1: '#7fb2ff', c2: '#2d5aa8', sig: '<svg viewBox="0 0 24 24"><path d="M12 1 L23 12 L12 23 L1 12 Z"/></svg>' },
+  { c1: '#9be36a', c2: '#3f7f22', sig: '<svg viewBox="0 0 24 24"><path d="M12 1.5 L21.5 7 V17 L12 22.5 L2.5 17 V7 Z"/></svg>' },
+  { c1: '#f2a65a', c2: '#9a5a1c', sig: '<svg viewBox="0 0 24 24"><path d="M12 1 L14.9 8.6 L23 9 L16.7 14 L18.8 22 L12 17.5 L5.2 22 L7.3 14 L1 9 L9.1 8.6 Z"/></svg>' },
+  { c1: '#c9ced6', c2: '#5b6370', sig: '<svg viewBox="0 0 24 24"><path d="M9 2 H15 V9 H22 V15 H15 V22 H9 V15 H2 V9 H9 Z"/></svg>' },
+  { c1: '#ff6b6b', c2: '#9b2a2a', sig: '<svg viewBox="0 0 24 24"><path d="M2 4 L12 12 L22 4 V11 L12 20 L2 11 Z"/></svg>' },
+];
+const tokHTML = (look, cls = '', attrs = '') => `<div class="tok ${cls}" style="--c1:${look.c1};--c2:${look.c2}" ${attrs}>${look.sig}</div>`;
+const ROMAN = ['', 'I', 'II', 'III'];
+
+// ------------------------------------------------------------------ the fighter, drawn
+// plain shapes: a body in his colours, the breastplate, the weapon and the ring he wears
+function figureSVG(look, gear, cls = '', attrs = '') {
+  const g = gear || {}, w = g.weapon && g.weapon.id, c = g.chest && g.chest.id, r = g.ring && g.ring.id;
+  const wq = g.weapon ? g.weapon.q : 0, cq = g.chest ? g.chest.q : 0;
+  const metal = ['#9aa3ad', '#b9c2cc', '#dfe5ec', '#ffe08a'];
+  let chest = '';
+  if (c === 'PLATE') chest = `<path d="M44 62 H76 L80 70 V96 C80 104 70 110 60 112 C50 110 40 104 40 96 V70 Z" fill="${metal[cq]}" stroke="#2a3038" stroke-width="2"/><path d="M60 64 V110 M44 80 H76 M46 94 H74" stroke="#5d6672" stroke-width="2" fill="none"/>`;
+  if (c === 'PADDED') chest = `<path d="M43 62 H77 L80 72 V100 C80 106 70 110 60 111 C50 110 40 106 40 100 V72 Z" fill="${['', '#b08a5a', '#c79c62', '#e0b46c'][cq]}" stroke="#4a3520" stroke-width="2"/><path d="M44 72 L76 104 M44 88 L62 106 M52 64 L78 90 M76 72 L44 104 M76 88 L58 106 M68 64 L42 90" stroke="#6b4d2a" stroke-width="1.6" fill="none" opacity=".8"/>`;
+  let weapon = '';
+  const wm = metal[wq] || metal[0];
+  if (w === 'HEAVYW') weapon = `<g transform="rotate(-24 24 92)"><rect x="21" y="40" width="6" height="64" rx="2" fill="#6b4d2a"/><path d="M10 30 H38 L40 50 H8 Z" fill="${wm}" stroke="#2a3038" stroke-width="2"/></g>`;
+  if (w === 'BLADES') weapon = `<g transform="rotate(-20 24 92)"><path d="M21 44 L24 34 L27 44 V90 H21 Z" fill="${wm}" stroke="#2a3038" stroke-width="1.5"/><rect x="17" y="88" width="14" height="4" fill="#6b4d2a"/></g><g transform="rotate(20 96 92)"><path d="M93 44 L96 34 L99 44 V90 H93 Z" fill="${wm}" stroke="#2a3038" stroke-width="1.5"/><rect x="89" y="88" width="14" height="4" fill="#6b4d2a"/></g>`;
+  if (w === 'DAGGER') weapon = `<g transform="rotate(-30 24 92)"><path d="M21 64 L24 54 L27 64 V88 H21 Z" fill="${wm}" stroke="#2a3038" stroke-width="1.5"/><rect x="17" y="87" width="14" height="4" fill="#6b4d2a"/></g>`;
+  const ringC = { RSTR: '#ffd27a', RSPD: '#9fe8ff', RARM: '#c3ccd8', RHP: '#ff8f8f' }[r];
+  const ring = r ? `<circle cx="96" cy="100" r="7" fill="none" stroke="${ringC}" stroke-width="3.5"/><circle cx="96" cy="100" r="12" fill="${ringC}" opacity=".22"/>` : '';
+  return `<svg class="fig ${cls}" ${attrs} viewBox="0 0 120 170" style="--c1:${look.c1};--c2:${look.c2}">
+    <rect x="44" y="108" width="13" height="52" rx="5" fill="${look.c2}"/><rect x="63" y="108" width="13" height="52" rx="5" fill="${look.c2}"/>
+    <path d="M42 60 H78 L82 74 V104 C82 110 72 114 60 114 C48 114 38 110 38 104 V74 Z" fill="${look.c2}"/>
+    <path d="M40 64 L26 92" stroke="${look.c1}" stroke-width="11" stroke-linecap="round"/><path d="M80 64 L94 98" stroke="${look.c1}" stroke-width="11" stroke-linecap="round"/>
+    ${chest}
+    <circle cx="60" cy="38" r="17" fill="${look.c1}"/>
+    ${weapon}${ring}
+  </svg>`;
+}
+
+// ------------------------------------------------------------------ a move
+// st: the stats it is shown with (numbers follow the gear). n: copies held (rank and progress).
+const fmtT = (sec) => (Math.round(sec * 10) / 10).toFixed(1);
+function moveNum(id, rank, st) {
+  const m = MOVES[id];
+  if (m.kind === 'hit') { const d = R(hitDamage(id, rank, st)); return `<span class="ic">${I.sword}</span>${m.hits > 1 ? `${m.hits}<small>×</small>` : ''}${d}`; }
+  if (m.kind === 'poison') return `<span class="ic">${I.drop}</span>${+poisonOf(id, rank).toFixed(1)}<small>/s</small>`;
+  if (id === 'PARRY') return `<span class="ic">${I.shield}</span>`;
+  if (id === 'WINDUP') return `<span class="ic">${I.x2}</span>`;
+  if (id === 'QUICK') return `<span class="ic">${I.half}</span>`;
+  return '';
+}
+const LINE = { PUNCH: '', HEAVY: '', JABS: '', STING: '', PARRY: 'Stops one hit', WINDUP: 'Next attack ×2', QUICK: 'Next move ½ time',
+  HAYMAKER: '', FLURRY: '', VENOM: '', EXEC: '', WHIRL: '', BLIGHT: '' };
+function tierPip(t) { return t ? `<span class="tier t${t}">${'<i></i>'.repeat(t)}</span>` : ''; }
+// copies: four cells, a gap after the second (rank 2) and filled to rank 3
+function copiesHTML(n, add = 0) {
+  if (!n && !add) return '';
+  let s = '';
+  for (let k = 1; k <= MAX_COPIES; k++) s += `<i class="${k <= n ? 'on' : k <= n + add ? 'add' : ''}${k === 2 ? ' gap' : ''}"></i>`;
+  return `<span class="cps">${s}</span>`;
+}
+const rankBadge = (rank) => (rank > 1 ? `<span class="rk r${rank}">${ROMAN[rank]}</span>` : '');
+function moveHTML(id, { rank = 1, n = 0, st = null, size = '', cls = '', attrs = '', price = null, add = 0, tag = 'div', back = false } = {}) {
+  if (back) return `<${tag} class="card back ${size} ${cls}" ${attrs}></${tag}>`;
+  const m = MOVES[id], s = st || gearStats({});
+  const sec = moveTime(id, rank, s.spd);
+  const body = size === 's' ? '' : `<div class="num">${moveNum(id, rank, s)}</div>${LINE[id] ? `<div class="tx">${LINE[id]}</div>` : ''}`;
+  const pr = price != null ? `<span class="pr"><i class="coin s"></i>${price}</span>` : '';
+  return `<${tag} class="card ${m.kind} ${size}${rank > 1 ? ' ranked r' + rank : ''} ${cls}" ${attrs}><div class="nm">${esc(m.name)}</div><span class="tm">${I.clock(sec / 4)}${fmtT(sec)}</span>${body}${rankBadge(rank)}${size === 's' ? '' : copiesHTML(n, add)}${size === 's' ? '' : tierPip(m.tier)}${pr}</${tag}>`;
+}
+
+// ------------------------------------------------------------------ the fight view
+// Plays a fight between fighter a (left, side 0) and fighter b (right, side 1).
+const REAL = 1.5;                   // real seconds per fight second at normal speed
+const SPEEDS = [1, 3.2];
+const PPS = () => (window.innerWidth < 700 ? 60 : 104);
+const NOWX = () => (window.innerWidth < 700 ? 40 : 90);
+let speedIx = 0;
+
+function sideView(f, gear) {
+  return { f, gear, hp: f.hp, max: f.hp, hpT: 0, rate: 0, deck: f.deck.map(c => ({ id: c.id, rank: c.rank, known: false })), idx: 0, start: 0, end: 0,
+    parry: false, dbl: false, half: false, curHalf: false, hist: [] };
+}
+function playFight(fa, fb, look, gears, { hideB = true, onEnd } = {}) {
+  const r = fight(fa, fb, true);
+  const V = [sideView(fa, gears[0]), sideView(fb, gears[1])];
+  if (!hideB) V[1].deck.forEach(c => (c.known = true));
+  V[0].deck.forEach(c => (c.known = true));
+  const scr = $('screen');
+  scr.innerHTML = `<div class="fv" id="fv">
+    ${[0, 1].map(s => `<div class="ftr s${s}" style="--c1:${look[s].c1};--c2:${look[s].c2}">${tokHTML(look[s], 'mini', `id="tokb${s}"`)}
+      <div class="hpw"><div class="hpbar" id="hpb${s}"><i class="ghost" id="hpg${s}"></i><i class="fill" id="hpf${s}"></i><b id="hpn${s}"></b><span class="psn" id="psn${s}"></span></div><div class="chips" id="chips${s}"></div></div></div>`).join('')}
+    <div class="mid" id="mid"><div class="hero0 s0" id="tok0">${figureSVG(look[0], gears[0])}</div><div class="slot s0" id="slot0"></div><div class="clash" id="clash"></div><div class="slot s1" id="slot1"></div><div class="hero0 s1" id="tok1">${figureSVG(look[1], gears[1], 'flip')}</div></div>
+    <div class="track" id="track"><div class="lane s0"><div class="in" id="lane0"></div></div><div class="lane s1"><div class="in" id="lane1"></div></div><div class="nowline" id="nowline"></div></div>
+    <div class="row s0" id="row0"></div><div class="row s1" id="row1"></div>
+    <div class="bleedv" id="bleedv"></div>
+  </div>`;
+  $('nowline').style.left = NOWX() + 'px';
+  for (const s of [0, 1]) $('lane' + s).parentNode.style.setProperty('--c1', look[s].c1);
+  setTop('fight');
+  const ev = r.log;
+  let k = 0, now = 0, last = null, done = false, raf = 0, skipping = false;
+  const hpAt = (s) => { const v = V[s]; return Math.max(0, v.hp - v.rate * Math.max(0, now - v.hpT)); };
+  const hpDraw = (s) => {
+    const v = V[s], h = hpAt(s), f = h / v.max * 100;
+    $('hpf' + s).style.width = f + '%'; $('hpg' + s).style.width = f + '%'; $('hpn' + s).textContent = Math.ceil(h - 1e-6);
+  };
+  const chips = (s) => {
+    const v = V[s], out = [];
+    if (v.parry) out.push(`<span class="chip guard" id="gchip${s}">${I.shield}</span>`);
+    if (v.dbl) out.push(`<span class="chip trick">${I.x2}</span>`);
+    if (v.half) out.push(`<span class="chip trick">${I.half}</span>`);
+    $('chips' + s).innerHTML = out.join('');
+    const pr = V[1 - s].rate;
+    $('psn' + s).innerHTML = pr ? `${I.drop}${+pr.toFixed(1)}/s` : '';
+    $('hpb' + s).classList.toggle('poisoned', !!pr);
+    const tk = $('tok' + s); if (tk) tk.classList.toggle('guarded', v.parry);
+  };
+  const rowDraw = (s) => {
+    const v = V[s];
+    if (s === 1) { const fv = $('fv'); fv.dataset.hidden = hideB ? '1' : ''; fv.dataset.known = v.deck.filter(c => c.known).length; }
+    $('row' + s).innerHTML = v.deck.map((c, i) => moveHTML(c.id, { rank: c.rank, st: V[s].f, size: 's', back: !c.known, cls: i === v.idx ? 'now' : '' })).join('')
+      + `<div class="pips">${v.deck.map((c, i) => `<i class="${c.known ? MOVES[c.id].kind : 'unk'}${i === v.idx ? ' now' : ''}"></i>`).join('')}</div>`;
+  };
+  const curDraw = (s, enter = true) => {
+    const v = V[s], c = v.deck[v.idx];
+    $('slot' + s).innerHTML = moveHTML(c.id, { rank: c.rank, st: v.f, size: 'l', cls: (enter ? 'enter' : '') + (v.curHalf ? ' halved' : ''), attrs: `id="cur${s}"` });
+    const el = $('cur' + s); el.insertAdjacentHTML('beforeend', `<div class="charge" id="chg${s}"></div><svg class="pie" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="40"/><circle class="fg" id="pie${s}" cx="50" cy="50" r="40" stroke-dasharray="251.3" stroke-dashoffset="251.3"/></svg>`);
+  };
+  const laneDraw = (s) => {
+    const v = V[s], pps = PPS(), out = [];
+    const blk = (c, a, b, cls) => `<div class="blk ${c.known ? MOVES[c.id].kind : 'unk'} ${cls}" style="left:${a * pps}px;width:${Math.max(4, (b - a) * pps - 3)}px">${c.known ? esc(MOVES[c.id].name) : ''}</div>`;
+    for (const h of v.hist.slice(-3)) out.push(blk(h.c, h.a, h.b, 'past'));
+    out.push(blk(v.deck[v.idx], v.start, v.end, 'cur'));
+    let t = v.end, i = v.idx, half = v.half;
+    for (let n = 0; n < 24 && t < now + 16; n++) {
+      i = (i + 1) % v.deck.length; const c = v.deck[i];
+      if (!c.known) { out.push(blk(c, t, t + 1, 'unk')); break; }
+      const d = moveTime(c.id, c.rank, v.f.spd) * (half ? 0.5 : 1); half = c.id === 'QUICK';
+      out.push(blk(c, t, t + d, '')); t += d;
+    }
+    $('lane' + s).innerHTML = out.join('');
+  };
+  const tokOf = (s) => { const a = $('tok' + s); return a && a.offsetParent ? a : $('tokb' + s); };
+  const float = (s, html, cls = '') => {
+    if (skipping) return;
+    const box = tokOf(s).getBoundingClientRect();
+    const el = document.createElement('div'); el.className = 'float ' + cls; el.innerHTML = html;
+    el.style.left = (box.left + box.width / 2 + (Math.random() * 40 - 20)) + 'px'; el.style.top = (box.top + box.height * 0.25) + 'px';
+    document.body.appendChild(el); setTimeout(() => el.remove(), 1000);
+  };
+  const flash = (cls) => { const c = $('clash'); if (!c || skipping) return; const b = document.createElement('div'); b.className = 'burst ' + cls; c.appendChild(b); setTimeout(() => b.remove(), 380); };
+  const retrig = (el, cls) => { if (!el || skipping) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  const setHp = (e) => { if (e.hp) for (const s of [0, 1]) { V[s].hp = e.hp[s]; V[s].hpT = e.t; } };
+
+  function apply(e) {
+    const s = e.side, v = V[s];
+    setHp(e);
+    switch (e.e) {
+      case 'start':
+        v.idx = e.i; v.start = e.t; v.end = e.end; v.curHalf = e.half; if (e.half) v.half = false; v.deck[e.i].known = true;
+        if (!skipping) { curDraw(s); rowDraw(s); laneDraw(s); chips(s); }
+        break;
+      case 'land': v.hist.push({ c: v.deck[e.i], a: v.start, b: e.t }); retrig($('cur' + s), 'land'); break;
+      case 'parry': v.parry = true; if (!skipping) { chips(s); retrig($('gchip' + s), 'pop'); } break;
+      case 'parryoff': v.parry = false; if (!skipping) { const g = $('gchip' + s); if (g) { g.classList.add('gone'); setTimeout(() => chips(s), 300); } else chips(s); } break;
+      case 'windup': v.dbl = true; if (!skipping) chips(s); break;
+      case 'quick': v.half = true; if (!skipping) chips(s); break;
+      case 'hit': {
+        const A = V[e.from]; if (e.dbl) A.dbl = false;
+        if (e.stopped) { v.parry = false; if (!skipping) { chips(s); flash('shd'); float(s, I.stop, 'stopped'); retrig(tokOf(s), 'block'); } }
+        if (e.k > 0 && !skipping) { float(s, (e.k > 1 ? `<small>${e.k}×</small>` : '') + R(e.each), e.n >= 0.12 * v.max ? 'huge' : e.each < 8 ? 'small' : ''); retrig(tokOf(s), 'hurt'); flash(''); }
+        if (!skipping) chips(e.from);
+        break;
+      }
+      case 'poison': {
+        const A = V[e.from]; if (e.dbl) A.dbl = false;
+        v.rate = e.rate;
+        if (!skipping) { chips(s); chips(e.from); float(s, `${I.drop}+${+e.n.toFixed(1)}`, 'psnf'); }
+        break;
+      }
+      case 'bleed': if (!skipping) { for (const q of [0, 1]) float(q, String(R(e.share * V[q].max)), 'bleed'); retrig($('bleedv'), 'on'); } break;
+    }
+  }
+  function frameDraw() {
+    for (const s of [0, 1]) {
+      const v = V[s], f = Math.min(1, Math.max(0, (now - v.start) / Math.max(1e-6, v.end - v.start)));
+      const chg = $('chg' + s), pie = $('pie' + s);
+      if (chg) chg.style.height = (f * 100) + '%';
+      if (pie) pie.setAttribute('stroke-dashoffset', (251.3 * (1 - f)).toFixed(1));
+      const c = v.deck[v.idx], soon = !!c && v.end - now < 0.3 && v.end > now && MOVES[c.id].kind === 'hit';
+      const cur = $('cur' + s); if (cur) cur.classList.toggle('soon', soon);
+      const tk = $('tok' + (1 - s)); if (tk) tk.classList.toggle('threat', soon);
+      $('lane' + s).style.transform = `translateX(${NOWX() - now * PPS()}px)`;
+      hpDraw(s);
+    }
+  }
+  return new Promise((resolve) => {
+    const finish = () => {
+      if (done) return; done = true; cancelAnimationFrame(raf);
+      skipping = true; while (k < ev.length) apply(ev[k++]); skipping = false;
+      now = r.t;
+      for (const s of [0, 1]) { V[s].deck.forEach(c => (c.known = true)); chips(s); rowDraw(s); laneDraw(s); curDraw(s, false); }
+      frameDraw();
+      const w = r.winner;
+      for (const s of [0, 1]) for (const id of ['tok', 'tokb']) { const el = $(id + s); if (el) el.classList.add(w === s ? 'won' : w === -1 ? 'draw' : 'lost'); }
+      for (const f of document.querySelectorAll('body > .float')) f.remove();
+      showAccount(r, V, look);
+      setTop('fightover');
+      if (onEnd) onEnd(r);
+      resolve(r);
+    };
+    ui.skip = finish;
+    const step = (ts) => {
+      if (done) return;
+      if (last === null) last = ts;
+      const dt = Math.min(100, ts - last); last = ts;
+      now += dt / 1000 * SPEEDS[speedIx] / REAL;
+      while (k < ev.length && ev[k].t <= now) { const t = ev[k].t; while (k < ev.length && ev[k].t === t) apply(ev[k++]); }
+      if (k >= ev.length) { now = r.t; frameDraw(); setTimeout(finish, FAST ? 0 : 700); done = false; ui.skip = finish; return; }
+      frameDraw();
+      raf = requestAnimationFrame(step);
+    };
+    for (const s of [0, 1]) { curDraw(s); rowDraw(s); laneDraw(s); chips(s); hpDraw(s); }
+    while (k < ev.length && ev[k].t === 0 && ev[k].e === 'start') apply(ev[k++]);
+    if (FAST) { finish(); return; }
+    raf = requestAnimationFrame(step);
+  });
+}
+// after the fight: what each build did. Bars by move and poison, hits stopped, the bleed.
+function showAccount(r, V, look) {
+  const mx = Math.max(1, ...[0, 1].flatMap(s => [...r.stats[s].dmg, r.stats[s].poison]));
+  const col = (s) => {
+    const st = r.stats[s], v = V[s], rows = [];
+    const by = new Map();
+    v.deck.forEach((c, i) => { const key = c.id + c.rank; const o = by.get(key) || { c, n: 0 }; o.n += st.dmg[i]; by.set(key, o); });
+    for (const { c, n } of by.values()) if (MOVES[c.id].kind === 'hit') rows.push({ c, n });
+    rows.sort((a, b) => b.n - a.n);
+    const bar = (n, kind, label) => `<div class="ar"><span class="an ${kind}">${label}</span><span class="ab"><i class="${kind}" style="width:${Math.max(n > 0 ? 1.5 : 0, n / mx * 100)}%"></i></span><b>${R(n)}</b></div>`;
+    const out = rows.map(o => bar(o.n, 'hit', esc(MOVES[o.c.id].name) + rankBadge(o.c.rank)));
+    if (st.poison > 0 || v.deck.some(c => MOVES[c.id].kind === 'poison')) out.push(bar(st.poison, 'poison', `${I.drop}`));
+    const opp = r.stats[1 - s];
+    const tail = `<div class="aend">${st.stopped ? `<span class="astop">${I.stop}<b>${st.stopped}</b></span>` : ''}${opp.bleed > 0 ? `<span class="ableed"><i></i><b>${R(st.bleed)}</b></span>` : ''}</div>`;
+    return `<div class="acol s${s}" style="--c1:${look[s].c1}">${out.join('')}${tail}</div>`;
+  };
+  const a = document.createElement('div'); a.className = 'account'; a.id = 'account';
+  a.innerHTML = `${col(0)}<div class="atime">${I.clock(Math.min(1, r.t / BLEED_START))}${fmtT(r.t)}</div>${col(1)}`;
+  $('fv').appendChild(a);
+}
+
+// ------------------------------------------------------------------ top bar
+const ui = { skip: null, topLeft: null, topRight: null };
+function setTop(state) {
+  const top = $('top');
+  if (state !== 'fight') for (const f of document.querySelectorAll('body > .float')) f.remove();
+  const speedBtns = state === 'fight'
+    ? `<div class="speed"><button class="ibtn${speedIx === 0 ? ' on' : ''}" data-speed="0">${I.play}</button><button class="ibtn${speedIx === 1 ? ' on' : ''}" data-speed="1">${I.fast}</button><button class="ibtn" data-skip="1">${I.skip}</button></div>` : '';
+  top.innerHTML = `${ui.topLeft ? ui.topLeft() : ''}<span class="spacer"></span>${speedBtns}${ui.topRight ? ui.topRight(state) : ''}<button class="ibtn" id="rulesbtn">${I.book}</button>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.speed != null) { speedIx = +b.dataset.speed; for (const x of document.querySelectorAll('[data-speed]')) x.classList.toggle('on', +x.dataset.speed === speedIx); save(); }
+  if (b.dataset.skip && ui.skip) ui.skip();
+  if (b.id === 'rulesbtn') $('rules').classList.add('show');
+});
+$('rules').addEventListener('click', () => $('rules').classList.remove('show'));
+$('peek').addEventListener('click', (e) => { if (!e.target.closest('.sheet') || e.target.closest('[data-close]')) $('peek').classList.remove('show'); });
+
+// ------------------------------------------------------------------ reordering by drag or by tap
+// Rows are elements with data-zone; their children carry data-i. onMove(fromZone, fromI, toZone, toI, tap).
+function sortable(root, onMove, onTap) {
+  let drag = null, sel = null;
+  const live = () => { if (sel && !document.body.contains(sel)) sel = null; return sel; };
+  const zoneOf = (el) => el.closest('[data-zone]');
+  const targetAt = (x, y) => {
+    let best = null, bestD = 1e9;
+    for (const z of root.querySelectorAll('[data-zone]')) {
+      const zr = z.getBoundingClientRect();
+      if (y < zr.top - 24 || y > zr.bottom + 24 || x < zr.left - 24 || x > zr.right + 24) continue;
+      const kids = [...z.querySelectorAll(':scope > [data-i]')];
+      // the slot under the pointer (or the nearest one)
+      let at = kids.length ? +kids[kids.length - 1].dataset.i + 1 : 0, d0 = 1e9;
+      for (const kd of kids) { const r = kd.getBoundingClientRect(); const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)); if (d < d0) { d0 = d; at = +kd.dataset.i; } }
+      const dz = Math.max(0, zr.left - x, x - zr.right) + Math.max(0, zr.top - y, y - zr.bottom);
+      if (dz < bestD) { bestD = dz; best = { zone: z.dataset.zone, at, z }; }
+    }
+    return best;
+  };
+  root.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest('[data-i]'); if (!el || !zoneOf(el) || e.button > 0 || el.disabled) return;
+    drag = { el, x0: e.clientX, y0: e.clientY, on: false, zone: zoneOf(el).dataset.zone, i: +el.dataset.i };
+  });
+  const cancel = () => { if (drag && drag.ghost) drag.ghost.remove(); if (drag) drag.el.classList.remove('lifted'); drag = null; document.body.classList.remove('dragging'); for (const g of document.querySelectorAll('body > .dragghost')) g.remove(); for (const m of root.querySelectorAll('.droptgt')) m.classList.remove('droptgt'); };
+  sortable.reset = () => { cancel(); sel = null; document.body.classList.remove('selecting'); };
+  window.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    if (e.pointerType === 'mouse' && e.buttons === 0) { cancel(); return; }
+    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (!drag.on && Math.hypot(dx, dy) > 8) {
+      drag.on = true; const r = drag.el.getBoundingClientRect();
+      drag.ghost = drag.el.cloneNode(true); drag.ghost.classList.add('dragghost'); drag.ghost.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:60;pointer-events:none;margin:0`;
+      document.body.appendChild(drag.ghost); drag.el.classList.add('lifted'); document.body.classList.add('dragging');
+      if (sel) { sel.classList.remove('sel'); sel = null; }
+    }
+    if (drag.on) {
+      drag.ghost.style.transform = `translate(${dx}px, ${dy}px) rotate(2deg) scale(1.04)`;
+      for (const m of root.querySelectorAll('.droptgt')) m.classList.remove('droptgt');
+      const t = targetAt(e.clientX, e.clientY); drag.t = t;
+      if (t) { const kid = t.z.querySelector(`:scope > [data-i="${t.at}"]`); (kid || t.z).classList.add('droptgt'); }
+    }
+  });
+  const up = () => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    for (const m of root.querySelectorAll('.droptgt')) m.classList.remove('droptgt');
+    if (d.on) {
+      d.ghost.remove(); d.el.classList.remove('lifted'); document.body.classList.remove('dragging');
+      if (d.t) onMove(d.zone, d.i, d.t.zone, d.t.at, false);
+      return;
+    }
+    live();
+    if (onTap && onTap(d.zone, d.i, sel ? { zone: zoneOf(sel).dataset.zone, i: +sel.dataset.i } : null)) { if (sel) sel.classList.remove('sel'); sel = null; document.body.classList.remove('selecting'); return; }
+    if (sel && sel !== d.el) {
+      const sz = zoneOf(sel).dataset.zone, si = +sel.dataset.i; sel.classList.remove('sel'); sel = null;
+      onMove(sz, si, d.zone, d.i, true);
+    } else if (sel === d.el) { sel.classList.remove('sel'); sel = null; }
+    else { sel = d.el; sel.classList.add('sel'); }
+    document.body.classList.toggle('selecting', !!sel);
+  };
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', cancel);
+  root.addEventListener('click', (e) => {
+    const z = e.target.closest('[data-zone]');
+    live();
+    if (sel && z && !e.target.closest('[data-i]')) { document.body.classList.remove('selecting'); const sz = zoneOf(sel).dataset.zone, si = +sel.dataset.i; sel.classList.remove('sel'); sel = null; onMove(sz, si, z.dataset.zone, 1e9, true); }
+  });
+}
+
+// ------------------------------------------------------------------ the lobby game
+const SAVE = 'gladiator-lobby-1';
+const G = { L: null, view: 'shop', look: null, botsRound: 0, working: false, seenRound: 0, armoury: false };
+const me = () => G.L.players[0];
+
+function save() { try { localStorage.setItem(SAVE, JSON.stringify({ L: G.L, view: G.view, botsRound: G.botsRound, speedIx, seenRound: G.seenRound })); } catch (e) {} }
+function load() {
+  try { const o = JSON.parse(localStorage.getItem(SAVE)); if (o && o.L && o.L.v === 2) { G.L = o.L; G.view = o.view; G.botsRound = o.botsRound; speedIx = o.speedIx || 0; G.seenRound = o.seenRound || 0; return true; } } catch (e) {}
+  return false;
+}
+function newGame() {
+  const seed = ((Date.now() ^ (Math.random() * 1e9)) >>> 0) % 1e9 || 1;
+  const styles = BOT_STYLES.slice().sort(() => Math.random() - 0.5);
+  G.L = newLobby(seed, ['human', ...styles], 0);
+  G.view = 'shop'; G.botsRound = 0; G.look = null; G.seenRound = 0;
+  save(); enterShop();
+}
+
+// the bots shop while the player does, in a Web Worker
+let worker;
+function getWorker() {
+  if (worker !== undefined) return worker;
+  try { worker = typeof WORKER_SRC === 'string' ? new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }))) : null; } catch (e) { worker = null; }
+  return worker;
+}
+function botsOffThread(L, seats) {
+  const W = getWorker();
+  const t0 = performance.now();
+  if (!W) return (async () => { for (const s of seats) { await new Promise(r => setTimeout(r, 0)); const P = L.players[s]; botTurn(L, s, { effort: P.style === 'open' ? 2 : 1 }, L.seed + s * 31 + L.round); } })();
+  const copy = JSON.parse(JSON.stringify(L)); copy.uid = L.uid + 1e6;
+  return new Promise((res) => {
+    W.onmessage = (e) => {
+      const Rl = e.data.L;
+      for (const s of seats) L.players[s] = Rl.players[s];
+      L.uid = Math.max(L.uid, Rl.uid); L.rs = (L.rs ^ Rl.rs) | 0 || 1;
+      window.__botMs = Math.max(window.__botMs || 0, performance.now() - t0);
+      res();
+    };
+    W.postMessage({ L: copy, seats });
+  });
+}
+async function runBots() {
+  const L = G.L, round = L.round;
+  if (G.botsRound === round || G.working) return;
+  G.working = true;
+  await botsOffThread(L, alive(L).filter(P => !P.human).map(P => P.seat));
+  G.working = false;
+  if (G.L !== L || L.round !== round) return;
+  G.botsRound = round; save();
+  const f = $('fight'); if (f) f.classList.remove('wait');
+}
+
+// ------------------------------------------------------------------ top bar: the lobby, the stages, the gold
+function lifeBar(P) { const f = Math.max(0, P.life) / LOBBY_LIFE * 100; return `<span class="lb"><i style="width:${f}%"></i></span><b class="ln">${Math.max(0, P.life)}</b>`; }
+function portraitsHTML(clickable = true) {
+  const L = G.L, opp = L.phase === 'shop' ? opponentOf(L, 0) : null;
+  return `<div class="lobby">${L.players.map(P => {
+    const isOpp = opp === P.seat || (opp === -1 && L.ghostOf === P.seat);
+    const cls = [P.human ? 'me' : '', P.out ? 'out' : '', isOpp ? 'opp' : '', G.look === P.seat ? 'look' : ''].join(' ');
+    return `<button class="pt ${cls}" data-pt="${P.seat}"${clickable ? '' : ' disabled'}>${tokHTML(LOOK[P.seat])}${isOpp ? `<span class="vs">${I.swords}</span>` : ''}${lifeBar(P)}</button>`;
+  }).join('')}</div>`;
+}
+// three stages: the tiers each offers, a tick per round, the current round lit
+function stagesHTML() {
+  const r = G.L.round, st = stageOf(r);
+  const ends = [STAGES[1] - 1, STAGES[2] - 1, Math.max(STAGES[2] + 3, r)];
+  const blocks = [1, 2, 3].map(s => {
+    const from = STAGES[s - 1], to = ends[s - 1], w = TIER_WEIGHTS[s];
+    const ticks = []; for (let x = from; x <= to; x++) ticks.push(`<i class="${x < r ? 'done' : x === r ? 'now' : ''}"></i>`);
+    const tiers = [1, 2, 3].filter(t => w[t - 1] > 0).map(t => `<span class="tier t${t}">${'<i></i>'.repeat(t)}</span>`).join('');
+    return `<div class="stg${s === st ? ' cur' : s < st ? ' past' : ''}"><div class="stt">${tiers}</div><div class="stk">${ticks.join('')}</div></div>`;
+  });
+  return `<div class="stages">${blocks.join('')}</div>`;
+}
+ui.topLeft = () => (G.L ? portraitsHTML(G.view === 'shop') + (G.view === 'shop' ? stagesHTML() : '') : '');
+const shopTop = (state) => (G.L && G.view === 'shop' && state === 'shop' ? `<span class="coins big" id="coins"><i class="coin"></i><span id="gold">${me().gold}</span></span>` : '');
+ui.topRight = shopTop;
+
+// ------------------------------------------------------------------ the fighter panel
+function statRows(st, hp, prev = null) {
+  const rows = [['hp', R(hp)], ['wn', st.wn, st.ph ? `+${st.ph}` : ''], ['str', st.str], ['spd', st.spd], ['arm', st.arm]];
+  return rows.map(([k, v, extra]) => `<div class="srow s-${k}${v ? '' : ' zero'}" id="st-${k}">${I[STAT[k][0]]}<span class="sl">${STAT[k][1]}</span><b>${v}${extra ? `<small>${extra}</small>` : ''}</b></div>`).join('');
+}
+function heroHTML() {
+  const L = G.L, P = me(), st = statsOf(P), hp = healthBase(L.round) * (100 + st.hpb) / 100;
+  const slot = (s) => {
+    const g = P.gear[s];
+    return `<button class="gslot g-${s}${g ? ' on' : ''}" data-slot="${s}">${SLOT_ICON[s]}${g ? `<span class="gn">${esc(GEAR[g.id].name)}</span><span class="gq q${g.q}">${ROMAN[g.q]}</span>` : ''}</button>`;
+  };
+  return `<section class="hero">
+    <div class="heroL">${slot('weapon')}${slot('ring')}</div>
+    <div class="heroF">${figureSVG(LOOK[0], P.gear)}</div>
+    <div class="heroR">${slot('chest')}</div>
+    <div class="stats">${statRows(st, hp)}</div>
+  </section>`;
+}
+
+// ------------------------------------------------------------------ the armoury: all 27 pieces, what each changes
+function armouryHTML() {
+  const L = G.L, P = me(), st = statsOf(P), base = healthBase(L.round);
+  const hpOf = (s) => R(base * (100 + s.hpb) / 100);
+  const groups = SLOTS.map(slot => {
+    const worn = P.gear[slot];
+    const rows = Object.values(GEAR).filter(g => g.slot === slot).map(g => {
+      const cells = [1, 2, 3].map(q => {
+        const isWorn = worn && worn.id === g.id && worn.q === q;
+        const ns = gearStats({ ...P.gear, [slot]: { id: g.id, q } });
+        const diffs = [];
+        const d = (k, a, b, extra = '') => { if (a !== b || extra) diffs.push(`<span class="df s-${k}">${I[STAT[k][0]]}<s>${a}</s><b>${b}${extra}</b></span>`); };
+        d('wn', st.wn + (st.ph ? `+${st.ph}` : ''), ns.wn + (ns.ph ? `+${ns.ph}` : ''));
+        if (st.wn === ns.wn && st.ph === ns.ph) diffs.pop();
+        d('str', st.str, ns.str); d('spd', st.spd, ns.spd); d('arm', st.arm, ns.arm);
+        if (hpOf(st) !== hpOf(ns)) d('hp', hpOf(st), hpOf(ns));
+        if (isWorn) { const q0 = GEAR[g.id].q[q]; for (const k of Object.keys(q0)) { const kk = k === 'ph' ? null : k === 'hpb' ? 'hp' : k; if (kk) diffs.push(`<span class="df s-${kk}">${I[STAT[kk][0]]}<b>${kk === 'hp' ? hpOf(st) : kk === 'wn' ? st.wn + (st.ph ? '+' + st.ph : '') : st[kk]}</b></span>`); } }
+        const cost = gearCost(P, g.id, q), can = canBuyGear(P, g.id, q);
+        return `<button class="pc q${q}${isWorn ? ' worn' : ''}" data-buy="${g.id}" data-q="${q}"${can ? '' : ' disabled'}>
+          <span class="pq">${ROMAN[q]}</span>${isWorn ? `<span class="pw">${I.up}</span>` : `<span class="pr"><i class="coin s"></i>${cost}</span>`}<span class="dfs">${diffs.join('')}</span></button>`;
+      }).join('');
+      return `<div class="prow"><div class="pname">${esc(g.name)}</div>${cells}</div>`;
+    }).join('');
+    return `<div class="grp g-${slot}"><div class="gh">${SLOT_ICON[slot]}${worn ? `<button class="sellg" data-sellg="${slot}"><i class="coin s"></i>+${sellGearValue(worn.q)}</button>` : ''}</div>${rows}</div>`;
+  }).join('');
+  return `<div class="sheet arm"><div class="armtop"><span class="coins big"><i class="coin"></i><span>${P.gold}</span></span><button class="ibtn" data-close="1">${I.x}</button></div><div class="grps">${groups}</div></div>`;
+}
+function openArmoury() { G.armoury = true; $('armoury').innerHTML = armouryHTML(); $('armoury').classList.add('show'); }
+function closeArmoury() { G.armoury = false; $('armoury').classList.remove('show'); renderShop(); }
+$('armoury').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) { if (!e.target.closest('.sheet')) closeArmoury(); return; }
+  if (b.dataset.close) return closeArmoury();
+  const P = me();
+  if (b.dataset.buy) { if (buyGear(P, b.dataset.buy, +b.dataset.q)) { G.fresh = 'gear'; save(); $('armoury').innerHTML = armouryHTML(); } return; }
+  if (b.dataset.sellg) { sellGear(P, b.dataset.sellg); save(); $('armoury').innerHTML = armouryHTML(); }
+});
+
+// ------------------------------------------------------------------ the scout
+function resultsPips(P) { return `<div class="pips5">${P.results.slice(-6).map(r => `<span class="rp ${r.won === 1 ? 'w' : r.won === 0 ? 'l' : 'd'}">${r.ghost ? '' : tokHTML(LOOK[r.opp], 'tiny')}</span>`).join('')}</div>`; }
+const sortForShow = (deck) => deck.slice().sort((a, b) => MOVES[b.id].tier - MOVES[a.id].tier || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0) || b.rank - a.rank);
+function scoutHTML(seat) {
+  const L = G.L, P = L.players[seat < 0 ? L.ghostOf : seat];
+  if (!P) return '<div class="scout"></div>';
+  const last = P.last, gear = last ? last.gear : P.gear, st = gearStats(gear);
+  const hp = R(healthBase(L.round) * (100 + st.hpb) / 100);
+  const moves = last ? sortForShow(last.deck).map(c => moveHTML(c.id, { rank: c.rank, st, size: 'c' })).join('') : '';
+  const gearChips = SLOTS.map(s => { const g = gear[s]; return `<span class="sg${g ? '' : ' none'}">${SLOT_ICON[s]}${g ? `${esc(GEAR[g.id].name)}<b class="q${g.q}">${ROMAN[g.q]}</b>` : ''}</span>`; }).join('');
+  return `<div class="scout${P.out ? ' out' : ''}">
+    <div class="sh"><span class="stok">${figureSVG(LOOK[P.seat], gear, 'sfig')}${seat === opponentOf(L, 0) ? `<span class="vs">${I.swords}</span>` : ''}</span>
+      <div class="sw"><div class="life">${lifeBar(P)}</div>${resultsPips(P)}<div class="sgear">${gearChips}</div></div></div>
+    <div class="sstats">${[['hp', hp], ['wn', st.wn + (st.ph ? '+' + st.ph : '')], ['str', st.str], ['spd', st.spd], ['arm', st.arm]].map(([k, v]) => `<span class="stat s-${k}${v ? '' : ' zero'}">${I[STAT[k][0]]}<b>${v}</b></span>`).join('')}</div>
+    <div class="lastdeck">${moves}</div>
+  </div>`;
+}
+
+// ------------------------------------------------------------------ the shop screen
+function shopHTML() {
+  const L = G.L, P = me(), st = statsOf(P);
+  const deck = deckMoves(P), bench = benchMoves(P);
+  const offers = P.shop.map((id, i) => {
+    if (!id) return `<div class="card empty" data-i="${i}"></div>`;
+    const own = P.owned.find(c => c.id === id), n = own ? own.n : 0;
+    const full = own && own.n >= MAX_COPIES;
+    const rk = rankOf(n + 1);
+    return moveHTML(id, { rank: own ? rk : 1, st, n, add: full ? 0 : 1, tag: 'button', price: priceOf(id), cls: 'offer' + (canBuy(L, P, i) ? '' : ' cant') + (own ? (rk > rankOf(n) ? ' own rankup' : ' own') : ''), attrs: `data-i="${i}"` });
+  }).join('');
+  const benchSlots = Array.from({ length: BENCH }, (_, i) => bench[i] ? moveHTML(bench[i].id, { rank: bench[i].rank, n: bench[i].n, st, attrs: `data-i="${i}"`, cls: bench[i].uid === G.fresh ? 'fresh' : '' }) : `<div class="slotc"></div>`).join('');
+  const look = G.look == null ? opponentOf(L, 0) : G.look;
+  const rose = G.seenRound !== L.round && L.round > 1;
+  return `<div class="shop${rose ? ' rose' : ''}">
+    ${heroHTML()}
+    <section class="offers"><div class="row" data-zone="shop">${offers}</div>
+      <button class="reroll" id="reroll"${canReroll(L, P) ? '' : ' disabled'}>${I.again}<span class="pr"><i class="coin s"></i>${REROLL}</span></button></section>
+    <section class="deck"><div class="row" data-zone="deck">${deck.map((c, i) => moveHTML(c.id, { rank: c.rank, n: c.uid ? c.n : 0, st, attrs: `data-i="${i}"`, cls: (c.uid && c.uid === G.fresh ? 'fresh' : '') + (c.uid ? '' : ' punch') })).join('')}</div></section>
+    <section class="bench"><div class="row" data-zone="bench">${benchSlots}</div>
+      <div class="sell" data-zone="sell"><i class="coin"></i><span id="sellv"></span></div></section>
+    <aside class="side">
+      ${scoutHTML(look)}
+      <button class="go${G.botsRound === L.round ? '' : ' wait'}" id="fight">${I.swords}</button>
+    </aside>
+  </div>`;
+}
+function enterShop() {
+  G.view = 'shop'; ui.topRight = shopTop;
+  if (G.look != null && G.L.players[G.look] && G.L.players[G.look].out) G.look = null;
+  renderShop();
+  // the round's arrivals: Health rises, gold comes in
+  if (G.seenRound !== G.L.round) {
+    const L = G.L, P = me(), was = G.seenRound;
+    G.seenRound = L.round; save();
+    if (was && !FAST) {
+      const st = statsOf(P), up = R(healthBase(L.round) * (100 + st.hpb) / 100) - R(healthBase(L.round - 1) * (100 + st.hpb) / 100);
+      setTimeout(() => { popAt($('st-hp'), `+${up}`, 'hprise'); popAt($('coins'), `+${P.income}`, 'goldin'); }, 250);
+    }
+  }
+  runBots();
+}
+function popAt(el, text, cls) {
+  if (!el) return; const b = el.getBoundingClientRect();
+  const f = document.createElement('div'); f.className = 'float ' + cls; f.textContent = text;
+  f.style.left = (b.left + b.width / 2) + 'px'; f.style.top = (b.top) + 'px';
+  document.body.appendChild(f); setTimeout(() => f.remove(), 1600);
+  el.classList.remove('glow'); void el.offsetWidth; el.classList.add('glow');
+}
+function renderShop() {
+  if (sortable.reset) sortable.reset();
+  setTop('shop');
+  $('screen').innerHTML = shopHTML();
+  G.fresh = null;
+}
+function act(f) { if (f() !== false) { save(); renderShop(); } }
+
+// moves between the shop, the deck, the bench and the sell slot
+function onMove(fz, fi, tz, ti, tap) {
+  const L = G.L, P = me();
+  if (G.view !== 'shop') return;
+  if (fz === 'shop') {
+    if (tz !== 'deck' && tz !== 'bench') return;
+    const to = tz === 'deck' ? { zone: 'deck', at: Math.min(ti, DECK_SIZE - 1) } : { zone: 'bench' };
+    if (!canBuy(L, P, fi, to)) { if (canBuy(L, P, fi)) return act(() => { const c = buy(L, P, fi); G.fresh = c && c.uid; }); return; }
+    return act(() => { const c = buy(L, P, fi, to); if (!c) return false; G.fresh = c.uid; });
+  }
+  if (tz === 'sell') {
+    const uid = fz === 'deck' ? P.deck[fi] : P.bench[fi];
+    if (!uid) return;
+    return act(() => sellMove(L, P, uid));
+  }
+  if (tz === 'shop') return;
+  if (fz === 'bench' && fi >= P.bench.length) return;
+  if (tz === 'bench') ti = Math.min(ti, P.bench.length);
+  if (tz === 'deck') ti = Math.min(ti, DECK_SIZE - 1);
+  return act(() => moveTo(P, { zone: fz, at: fi }, { zone: tz, at: ti, insert: fz === 'deck' && tz === 'deck' && !tap }));
+}
+function onTap(zone, i) {
+  if (G.view !== 'shop') return false;
+  if (zone === 'shop') {
+    const P = me(); if (!canBuy(G.L, P, i)) return true;
+    act(() => { const c = buy(G.L, P, i); if (!c) return false; G.fresh = c.uid; });
+    return true;
+  }
+  return false;
+}
+sortable($('screen'), onMove, onTap);
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || !G.L) return;
+  const L = G.L, P = me();
+  if (b.dataset.pt != null && G.view === 'shop') { const s = +b.dataset.pt; G.look = s === 0 ? null : (G.look === s ? null : s); renderShop(); return; }
+  if (b.dataset.slot && G.view === 'shop') return openArmoury();
+  if (b.id === 'reroll' && G.view === 'shop') return act(() => reroll(L, P));
+  if (b.id === 'fight' && G.view === 'shop') return goFight();
+  if (b.id === 'next') return nextRound();
+  if (b.id === 'newlobby') return newGame();
+  if (b.dataset.watch != null) return watch(+b.dataset.watch);
+  if (b.id === 'back') return showResults();
+  if (b.id === 'tores') return showResults();
+  if (b.id === 'toend') return showEnd();
+});
+// the sell slot shows what the selected or dragged move would fetch
+document.addEventListener('pointerover', (e) => {
+  const el = e.target.closest && e.target.closest('.deck [data-i], .bench [data-i]'); const v = $('sellv'); if (!v || !el) return;
+  const P = me(), z = el.closest('[data-zone]').dataset.zone, uid = z === 'deck' ? P.deck[+el.dataset.i] : P.bench[+el.dataset.i];
+  const c = uid && moveOf(P, uid); v.textContent = c ? moveSellValue(c) : '';
+});
+
+// ------------------------------------------------------------------ the fight and the results
+async function goFight() {
+  const L = G.L;
+  if (G.botsRound !== L.round) { $('fight').classList.add('wait'); await runBots(); while (G.working) await new Promise(r => setTimeout(r, 50)); }
+  const gears = Object.fromEntries(alive(L).map(P => [P.seat, JSON.parse(JSON.stringify(P.gear))]));
+  const ghostGear = L.ghostOf != null && L.players[L.ghostOf].last ? L.players[L.ghostOf].last.gear : {};
+  const res = resolveRound(L);
+  for (const row of res) row.gears = [gears[row.a], row.b >= 0 ? gears[row.b] : ghostGear];
+  G.view = 'fight'; G.look = null; save();
+  const row = res.find(r => r.a === 0 || r.b === 0);
+  await showFight(row, true);
+}
+async function showFight(row, mine) {
+  const flip = row.b === 0;
+  const fa = flip ? row.fb : row.fa, fb = flip ? row.fa : row.fb;
+  const sa = flip ? row.b : row.a, sb = flip ? row.a : (row.b < 0 ? row.ghost : row.b);
+  const gs = row.gears || [{}, {}], ga = flip ? gs[1] : gs[0], gb = flip ? gs[0] : gs[1];
+  ui.topRight = (state) => state === 'fightover' ? `<button class="go small" id="${mine ? 'tores' : 'back'}">${I.play}</button>` : '';
+  await playFight(fa, fb, [LOOK[sa], LOOK[sb != null ? sb : 6]], [ga, gb], { hideB: true });
+}
+function showResults() {
+  const L = G.L; G.view = 'results'; save();
+  ui.topRight = null;
+  setTop('results');
+  const pair = (r, k) => {
+    const side = (s) => {
+      const seat = s === 0 ? r.a : r.b < 0 ? r.ghost : r.b, P = L.players[seat], ghost = s === 1 && r.b < 0;
+      if (!P) return '<div class="rs"></div>';
+      const won = r.winner === s, lost = r.winner === 1 - s, loss = ghost ? 0 : r.loss[s];
+      const now = Math.max(0, P.life), was = Math.max(0, P.life + loss);
+      return `<div class="rs ${won ? 'won' : lost ? 'lost' : 'draw'}${ghost ? ' phantom' : ''}">${tokHTML(LOOK[seat], 'mid' + (P.out && !ghost ? ' dead' : ''))}
+        ${ghost ? '<div class="rl"></div>' : `<div class="rl"><span class="lb"><i style="width:${now / LOBBY_LIFE * 100}%"></i><i class="lost" style="width:${(was - now) / LOBBY_LIFE * 100}%"></i></span><b class="ln">${now}</b></div>`}${loss ? `<span class="loss">−${loss}</span>` : ''}</div>`;
+    };
+    const mine = r.a === 0 || r.b === 0, sw = r.b === 0;
+    return `<button class="pair${mine ? ' you' : ''}" data-watch="${k}">${side(sw ? 1 : 0)}<span class="pv">${I.swords}</span>${side(sw ? 0 : 1)}</button>`;
+  };
+  const over = me().out || L.over;
+  $('screen').innerHTML = `<div class="results"><div class="pairs">${L.last.map(pair).join('')}</div>
+    <div class="rgo"><button class="go" id="${over ? 'toend' : 'next'}">${I.play}</button></div></div>`;
+}
+function watch(k) { const row = G.L.last[k]; G.view = 'watch'; showFight(row, false); }
+function nextRound() { const L = G.L; if (L.over || me().out) return showEnd(); startRound(L); G.botsRound = 0; G.look = null; save(); enterShop(); }
+async function finishLobby() {
+  const L = G.L;
+  if (G.finishing === L) return;
+  G.finishing = L;
+  while (!L.over && G.L === L && G.view === 'end') {
+    await botsOffThread(L, alive(L).map(P => P.seat));
+    if (G.L !== L) return;
+    resolveRound(L); if (!L.over) startRound(L);
+  }
+  if (G.L === L && G.view === 'end') { save(); showEnd(); }
+}
+function showEnd() {
+  const L = G.L; G.view = 'end'; save();
+  if (!L.over) setTimeout(finishLobby, 600);
+  ui.topRight = null; setTop('end');
+  const P = me(), place = P.place || 1;
+  const order = L.players.slice().sort((a, b) => (a.place || 0) - (b.place || 0) || b.life - a.life);
+  const ord = (n) => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
+  $('screen').innerHTML = `<div class="end"><div class="place p${place}">${figureSVG(LOOK[0], P.gear, 'endfig')}<span class="pn">${ord(place)}</span></div>
+    <div class="final">${order.map(Q => `<div class="fp${Q.human ? ' me' : ''}"><span class="fpn">${Q.place || ''}</span>${figureSVG(LOOK[Q.seat], Q.last ? Q.last.gear : Q.gear, 'ffig')}<div class="fdeck">${Q.last ? sortForShow(Q.last.deck).map(c => `<i class="${MOVES[c.id].kind}${c.rank > 1 ? ' r' + c.rank : ''}"></i>`).join('') : ''}</div></div>`).join('')}</div>
+    <button class="go" id="newlobby">${I.again}</button></div>`;
+}
+
+// for the page check: let a bot shop for the player, to reach late rounds
+window.__glad = {
+  autoShop: () => { if (G.view !== 'shop') return; botTurn(G.L, 0, { style: 'open' }, G.L.seed); save(); renderShop(); },
+  test: ({ life } = {}) => { const P = me(); if (G.view !== 'shop') return; if (life) P.life = Math.max(P.life, life); save(); renderShop(); },
+  state: () => ({ view: G.view, round: G.L.round, alive: alive(G.L).length, gold: me().gold }),
+};
+
+// ------------------------------------------------------------------ start
+if (load()) {
+  if (G.view === 'shop') enterShop();
+  else if (G.view === 'end') showEnd();
+  else showResults();
+} else newGame();
+
+})();
+</script>

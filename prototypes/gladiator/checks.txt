@@ -1,0 +1,39 @@
+LOBBY (80 lobbies)
+fight length: median 19.75 s, 10% 16.1, 90% 25.1; ended in the bleed 0.0%
+lobby length: mean 12.5 rounds, 10% 11, 90% 14; first fighter out after 5.3
+places by bot style:
+  poison       n=  80 place 2.91  first 34%  last 3%
+  open         n= 160 place 3.26  first 21%  last 1%
+  manypoison   n=  80 place 3.75  first 14%  last 3%
+  big          n=  80 place 4.38  first 3%  last 3%
+  bigpoison    n=  80 place 6.04  first 3%  last 30%
+  bigmany      n=  80 place 6.15  first 3%  last 26%
+  many         n=  80 place 6.26  first 4%  last 34%
+places by line (most of the fielded deck at the end):
+  poison       n= 336 place 3.74  first 21%  last 4%
+  many         n=  74 place 3.78  first 11%  last 8%
+  big          n=  32 place 4.63  first 3%  last 9%
+  mixed        n= 198 place 6.04  first 1%  last 30%
+places by weapon worn at the end:
+  BLADES       n=  84 place 3.89  first 10%  last 7%
+  DAGGER       n= 324 place 4.02  first 22%  last 12%
+  HEAVYW       n= 203 place 5.12  first 1%  last 10%
+  none         n=  29 place 7.34  first 0%  last 48%
+FORCED (seat 0 is a Reader; 4.5 is average)
+  force:only:HEAVYW    place 4.10  first 5%  last 5%
+  force:only:BLADES    place 3.15  first 10%  last 3%
+  force:only:DAGGER    place 2.65  first 35%  last 0%
+  force:only:PLATE     place 4.15  first 10%  last 8%
+  force:only:PADDED    place 3.33  first 18%  last 5%
+  force:only:RSTR      place 3.35  first 23%  last 3%
+  force:only:RSPD      place 3.17  first 23%  last 5%
+  force:only:RHP       place 3.17  first 28%  last 3%
+  force:only:RARM      place 3.73  first 13%  last 3%
+  force:prio:gear      place 4.45  first 5%  last 8%
+  force:none           place 3.55  first 18%  last 3%
+  force:prio:moves     place 4.53  first 3%  last 5%
+SAVING (seat 0 spends early, seat 1 its twin saves for quality II/III)
+  twin:big     spender 3.98  saver 5.65  spender ahead in 78%
+  twin:open    spender 3.58  saver 5.28  spender ahead in 68%
+  twin:many    spender 3.45  saver 6.42  spender ahead in 83%
+  twin:poison  spender 2.58  saver 5.55  spender ahead in 85%
