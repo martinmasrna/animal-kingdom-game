@@ -1,10 +1,10 @@
 // node check.mjs [desktop lobbies=2] [phone lobbies=1]: plays whole lobbies through the built index.html
 // in headless Chrome for Testing, clicking, tapping and dragging like a player. The first desktop
-// lobby and the phone lobby are played like a beginner (random buys, drags, swaps, the armoury,
-// rerolls, a reload, watching other fights). The others are shopped by the Reader bot through
-// window.__glad.autoShop, and from round 6 a test hook keeps the player's life at 20 or more until
-// round 13, so stage 3 is seen. Every screen is checked for script errors, horizontal overflow,
-// desktop vertical overflow, clipped panels, overlapping moves and text that does not fit.
+// lobby and the phone lobby are played like a beginner (random buys, drags, swaps, stat steps, gear,
+// rerolls, the lock, selling, a reload, watching other fights). The others are shopped by the Reader
+// bot through window.__glad.autoShop, and from round 4 a test hook keeps the player's life at 20 or
+// more until round 12, so late fights are seen. Every screen is checked for script errors, horizontal
+// overflow, desktop vertical overflow, clipped panels, overlapping moves, and card parts that touch.
 // Screenshots go to shots/.
 import { launch, VPS } from './shoot.mjs';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -33,19 +33,26 @@ for (const [vi, vp] of VPS.entries()) {
         for (const el of s.querySelectorAll('section, aside, .scout, .results, .pairs')) if (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) out.push('clipped ' + el.className);
         const top = document.getElementById('top'); if (top.scrollWidth > top.clientWidth + 1) out.push('top bar overflows');
       }
-      const arm = document.querySelector('#armoury.show .sheet'); if (arm && desk && arm.scrollHeight > arm.clientHeight + 1) out.push('armoury scrolls');
       if (document.querySelector('body > .dragghost, .lifted')) out.push('stray drag ghost');
       for (const row of document.querySelectorAll('.row, .lastdeck')) {
         const cs = [...row.querySelectorAll(':scope > .card, :scope > .slotc')].filter(c => !c.classList.contains('now')).map(c => c.getBoundingClientRect()).sort((a, b) => a.left - b.left);
         for (let i = 0; i + 1 < cs.length; i++) if (Math.abs(cs[i].top - cs[i + 1].top) < 2 && cs[i].right > cs[i + 1].left + 1) { out.push('overlap in ' + row.className); break; }
         for (const c of cs) if (c.right > innerWidth + 1 || c.left < -1) { out.push('move off screen in ' + row.className); break; }
       }
-      for (const c of document.querySelectorAll('.card:not(.back):not(.s)')) {
-        if (c.scrollHeight > c.clientHeight + 2) { out.push('move text overflows: ' + (c.querySelector('.nm') || {}).textContent); break; }
-        const nm = c.querySelector('.nm'), tm = c.querySelector('.tm');
-        if (nm && tm) { const a = nm.getBoundingClientRect(), t = tm.getBoundingClientRect(); const txt = document.createRange(); txt.selectNodeContents(nm); const tr = txt.getBoundingClientRect(); if (Math.min(tr.right, t.right) - Math.max(tr.left, t.left) > 2 && Math.min(tr.bottom, t.bottom) - Math.max(tr.top, t.top) > 4) { out.push('name runs into the time: ' + nm.textContent); break; } }
+      // every part of a card stays clear of every other part
+      const box = (e) => { const r = document.createRange(); r.selectNodeContents(e); const a = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return e.matches('.nm, .tx, .tm, .num') ? a : b; };
+      const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+      cards: for (const c of document.querySelectorAll('.card:not(.back):not(.s):not(.empty)')) {
+        if (c.closest('.dragghost') || c.classList.contains('flyin') || c.classList.contains('merged') || c.classList.contains('fresh')) continue;
+        const parts = [...c.querySelectorAll(':scope > .nm, :scope > .tm, :scope > .num, :scope > .tx, :scope > .trip, :scope > .pr, :scope > .rk')];
+        const cr = c.getBoundingClientRect();
+        for (const p of parts) { const a = box(p); if (a.width && (a.right > cr.right + 1 || a.bottom > cr.bottom + 1 || a.left < cr.left - 1)) { out.push('card part outside its card: ' + p.className + ' on ' + (c.querySelector('.nm') || {}).textContent); break cards; } }
+        for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
+          const a = box(parts[i]), b = box(parts[j]);
+          if (a.width && b.width && hit(a, b)) { out.push(`card parts touch: ${parts[i].className} / ${parts[j].className} on ${(c.querySelector('.nm') || {}).textContent}`); break cards; }
+        }
       }
-      for (const el of document.querySelectorAll('.gslot, .pc, .srow, .ar')) if (el.scrollWidth > el.clientWidth + 2) { out.push('text overflows ' + el.className); break; }
+      for (const el of document.querySelectorAll('.gp, .srow, .ar, .step')) if (el.scrollWidth > el.clientWidth + 2) { out.push('text overflows ' + el.className); break; }
       const fv = document.getElementById('fv');
       if (fv && fv.dataset.hidden && !document.getElementById('account')) {
         const shown = [...document.querySelectorAll('#row1 .card:not(.back)')].length, known = +fv.dataset.known;
@@ -59,7 +66,7 @@ for (const [vi, vp] of VPS.entries()) {
   const st = () => page.evaluate(() => window.__glad.state());
   const tap = async (x, y) => { if (vp.hasTouch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); };
   const center = (sel) => page.evaluate((sel) => { const e = typeof sel === 'string' ? document.querySelector(sel) : null; if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
-  let lobbies = 0, drags = 0, reloaded = false, rounds = 0, armBuys = 0, watched = 0;
+  let lobbies = 0, drags = 0, reloaded = false, rounds = 0, extras = { step: 0, gear: 0, lock: 0, sell: 0, merge: 0 }, watched = 0;
   const shots = new Set();
   const once = async (name, cond = true) => { if (cond && !shots.has(name)) { shots.add(name); await shot(name); } };
   const t0 = Date.now();
@@ -67,7 +74,7 @@ for (const [vi, vp] of VPS.entries()) {
     const v = await view(), auto = lobbies >= 1, s = await st();
     if (v === 'shop') {
       if (auto) {
-        await page.evaluate((r) => { window.__glad.autoShop(); if (r >= 6 && r < 13) window.__glad.test({ life: 20 }); }, s.round);
+        await page.evaluate((r) => { window.__glad.autoShop(); if (r >= 4 && r < 12) window.__glad.test({ life: 20 }); }, s.round);
         await sleep(150);
       } else {
         // scout someone
@@ -76,19 +83,21 @@ for (const [vi, vp] of VPS.entries()) {
           const did = await page.evaluate(() => {
             const offers = [...document.querySelectorAll('.offer:not(.cant)')], rr = document.getElementById('reroll'), gold = +document.getElementById('gold').textContent;
             const x = Math.random();
-            if (gold >= 10 && x < 0.35) return 'armoury';
+            if (gold >= 4 && x < 0.15) { const b = [...document.querySelectorAll('.step:not(:disabled)')]; if (b.length) { b[Math.floor(Math.random() * b.length)].click(); return 'step'; } }
+            if (gold >= 10 && x < 0.22) { const b = [...document.querySelectorAll('.gp:not(:disabled):not(.worn)')]; if (b.length) { b[Math.floor(Math.random() * b.length)].click(); return 'gear'; } }
+            if (x < 0.27) { document.getElementById('lock').click(); return 'lock'; }
+            if (x < 0.34 && document.querySelector('.bench [data-uid]')) return 'sell';
             if (offers.length && x < 0.85) return 'offer';
             if (rr && !rr.disabled && gold >= 2 && x < 0.95) { rr.click(); return 'reroll'; }
             return offers.length ? 'offer' : null;
           });
           if (!did) break;
-          if (did === 'armoury') {
-            const p = await center('[data-slot]'); await tap(p.x, p.y); await sleep(150);
-            await layout('armoury r' + s.round); await once('armoury', s.round >= 3);
-            const bought = await page.evaluate(() => { const c = [...document.querySelectorAll('#armoury .pc:not(:disabled):not(.worn)')]; if (!c.length) return false; c[Math.floor(Math.random() * c.length)].click(); return true; });
-            if (bought) armBuys++;
-            await sleep(100); await once('armoury-after', bought && s.round >= 3);
-            await page.evaluate(() => document.querySelector('#armoury [data-close]').click()); await sleep(100);
+          if (did in extras) extras[did]++;
+          if (did === 'sell') {
+            const a = await center('.bench [data-uid]'), z = await center('.sell');
+            if (desk) { await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(a.x + 20, a.y, { steps: 3 }); await page.mouse.move(z.x, z.y, { steps: 6 }); await page.mouse.up(); drags++; }
+            else { await tap(a.x, a.y); await sleep(60); await tap(z.x, z.y); }
+            await sleep(60);
           }
           if (did === 'offer') {
             const box = await page.evaluate(() => { const o = [...document.querySelectorAll('.offer:not(.cant)')]; const e = o[Math.floor(Math.random() * o.length)]; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
@@ -98,6 +107,7 @@ for (const [vi, vp] of VPS.entries()) {
             } else await tap(box.x, box.y);
           }
           await sleep(40);
+          if (await page.evaluate(() => !!document.querySelector('.card.merged'))) { extras.merge++; await once('merge', true); }
         }
         // reorder: drag on desktop, tap-tap on the phone
         const pos = await page.evaluate(() => { const d = [...document.querySelectorAll('.deck [data-i]')]; const a = d[0].getBoundingClientRect(), z = d[d.length - 1].getBoundingClientRect(); return { a: { x: a.left + a.width / 2, y: a.top + a.height / 2 }, z: { x: z.left + z.width / 2, y: z.top + z.height / 2 } }; });
@@ -110,7 +120,7 @@ for (const [vi, vp] of VPS.entries()) {
       }
       await layout('shop r' + s.round);
       await once('shop', s.round >= 4);
-      await once('shop-late', s.round >= 10);
+      await once('shop-late', s.round >= 9);
       const fb = await center('#fight');
       if (!fb) { errors.push(vp.width + ' no fight button'); break; }
       await sleep(100); await tap(fb.x, fb.y);
@@ -118,7 +128,7 @@ for (const [vi, vp] of VPS.entries()) {
       continue;
     }
     if (v === 'fight') {
-      const watchLong = (!shots.has('fight') && s.round >= 4) || (!shots.has('fight-late') && s.round >= 10);
+      const watchLong = (!shots.has('fight') && s.round >= 4) || (!shots.has('fight-late') && s.round >= 9);
       if (watchLong) {
         await sleep(3000); await layout('fight r' + s.round);
         await sleep(4000); await layout('fight r' + s.round);
@@ -127,7 +137,7 @@ for (const [vi, vp] of VPS.entries()) {
       await page.evaluate(() => { const x = document.querySelector('[data-skip]'); if (x) x.click(); });
       await sleep(300);
       await layout('after fight r' + s.round);
-      await once('after-fight', s.round >= 4); await once('after-fight-late', s.round >= 10);
+      await once('after-fight', s.round >= 4); await once('after-fight-late', s.round >= 9);
       await page.evaluate(() => { const t = document.getElementById('tores') || document.getElementById('back'); if (t) t.click(); });
       await sleep(200);
       continue;
@@ -147,7 +157,7 @@ for (const [vi, vp] of VPS.entries()) {
       lobbies++;
       const place = await page.evaluate(() => document.querySelector('.pn').textContent);
       const s2 = await st();
-      results.push(`${vp.width}: lobby ${lobbies} (${auto ? 'Reader bot shopping, life held to 20 from round 6 to 12' : 'beginner taps and drags'}) the player placed ${place}, out after round ${rounds}, lobby ended round ${s2.round}`);
+      results.push(`${vp.width}: lobby ${lobbies} (${auto ? 'Reader bot shopping, life held to 20 from round 4 to 11' : 'beginner taps and drags'}) the player placed ${place}, out after round ${rounds}, lobby ended round ${s2.round}`);
       await layout('end'); await once('end');
       rounds = 0;
       const n = await center('#newlobby'); await tap(n.x, n.y);
@@ -156,7 +166,7 @@ for (const [vi, vp] of VPS.entries()) {
     }
     await sleep(200);
   }
-  results.push(`${vp.width}: slowest bot batch ${Math.round(await page.evaluate(() => window.__botMs || 0))} ms (off the page thread), ${drags} drags, ${armBuys} armoury buys, ${watched} other fights watched, screens: ${[...shots].join(' ')}`);
+  results.push(`${vp.width}: slowest bot batch ${Math.round(await page.evaluate(() => window.__botMs || 0))} ms (off the page thread), ${drags} drags, ${JSON.stringify(extras)}, ${watched} other fights watched, screens: ${[...shots].join(' ')}`);
   await page.close();
 }
 await b.close();

@@ -1,31 +1,45 @@
 # Gladiator
 
-Eight fighters, one lobby: you and seven bots. Each round you see who you fight next, buy moves and gear, set your deck, then all four pairs fight at once. Losers lose lobby life; at 0 you are out. Last one standing wins.
+Eight fighters, one lobby: you and seven bots. Each round you see who you fight next, spend gold on moves, stats and gear, set your deck, then all four pairs fight at once. Losers lose lobby life; at 0 you are out. Last one standing wins.
 
 ### The fight
 
-- Both start at full Health. Each plays the first move of his deck of six: it charges for its time, then lands; then the next; the deck loops in its order. Nothing is random.
-- Stats come from gear only: Strength, Speed, Armour, Health bonus %. The same stat from two pieces adds up.
+- Each fighter plays the moves of his deck of six in order, looping; an empty slot is skipped. A move charges for its time, then lands. Nothing is random; you never choose the moment a move lands.
 - Time: a move takes its time × 100 / (100 + Speed).
-- A hit does (weapon number × the move's % + per-hit bonus) × (100 + Strength) / 100; the defender takes that × 100 / (100 + his Armour). Several hits: each one, all when it lands.
-- Poison N: the enemy loses N Health every second until the fight ends. Poison adds up. Armour, Parry and Strength do nothing to it.
-- Parry stops the next single hit you take. It is up until your next move lands.
-- Wind Up doubles your next move that hits or poisons (every hit and the per-hit bonus, or the poison). It waits through Parry and Quick Feet. Two Wind Ups in a row do not stack.
+- A hit: the move's hit, plus Strength, doubled by Wind Up, times your gear percent. On the defender: Roll halves it, then Armour (× 100 / (100 + Armour)), then Last Stand, then Brace takes its part off; what is left comes off Shield, then Health.
+- Poison N for 5 seconds: the enemy loses N Health a second for 5 seconds. Doses add up while they last. Armour, Shield, Brace and Roll do nothing to it.
+- Shield soaks up the next damage from hits and stays until used up. Shields add up.
+- Brace: the next 8 hits against you each do less. It stays until its hits are used; a second Brace adds 8 more hits.
+- Roll: the next hit you take deals 50%. It stays until a hit comes; a second Roll adds a charge.
+- Wind Up doubles your next move that hits or poisons (every hit of it, or its poison). It waits through other moves. Two do not stack.
 - Quick Feet: your next move takes half its time.
-- Moves landing at once: Parry, Wind Up, Quick Feet first, then hits and poison.
-- Health in round r: (200 + 150 × (r − 1)) × (100 + Health bonus) / 100.
+- Moves landing at once: what they do to their own fighter first, then hits and poison.
+- Heal cannot go above full Health.
 - From 40 s both bleed 1% of full Health, then 2%, 3%... every second. If both fall at once, more Health left wins.
 
-### The round
+### Stats
 
-- Gold each round: 10 (rounds 1–4), 14 (5–8), 18 (9 on), +2 if you won your last fight. Gold is kept.
-- The shop shows 5 moves, new each round. Reroll: 1 gold. Rounds 1–4 offer tier 1; 5–8 tiers 1 and 2 (55/45); 9 on tiers 1, 2, 3 (30/40/30).
-- Your offers come from your own bag: 6 copies of each move. Moves you own are out of it; offers you pass on and moves you sell go back.
-- Copies of a move merge: 2 copies rank 2 (×1.5), 4 copies rank 3 (×2). Rank multiplies the whole hit (per-hit bonus included) or the poison; Parry, Wind Up and Quick Feet are faster instead (time ÷ 1.5, ÷ 2). A fifth copy cannot be bought.
-- A move sells for half the gold paid for all its copies. Punch cannot be bought or sold.
-- The deck has 6 slots, always full; it starts as six Punches. A bought move replaces a move in the deck (a replaced Punch is gone, a bought one goes to the bench) or goes to the bench (3 places). A sold deck move leaves a Punch. Reorder freely.
-- Gear: weapon, breastplate, ring, one each. Quality I costs 10, II 25, III 50. Buying a piece for a filled slot sells the old one for half its price. Any piece can be sold alone for the same.
-- Scouting: open any fighter for his last fielded moves (not their order), gear, stats, life and results.
+- Health starts at 75, the rest at 0. Each costs 4 gold a step, any number of times: +100 Health, +1 Strength, +10 Speed, +10 Armour. Health does not rise by itself.
+
+### Gear
+
+- One slot. Each piece costs 10; buying another sells the one you wear for 5.
+- **Opener:** you deal 30% more damage for the first 10 seconds. **Last Stand:** below half Health, hits against you do 30% less. **Endurance:** after 20 seconds you deal 30% more damage. The percent applies to hits and to poison dealt in that time.
+
+### Deck, bench and copies
+
+- The deck has six slots: Punch, Kick and Guard, then three empty. The bench holds five.
+- A move leaves the deck only when another takes its slot: a replaced starting move is gone, a replaced bought move goes to the bench. Moves are sold from the bench, for half the gold paid for all the copies in them. Starting moves sell for nothing.
+- Copies are separate cards. Three copies of a move at the same rank merge at once into one card of the next rank, in the slot of the first of them. Three rank 2 make rank 3.
+- Rank 2 doubles the move's number, rank 3 doubles it again. Roll, Wind Up and Quick Feet have no number: their time halves at each rank.
+- The order of the deck is free.
+
+### Gold and the shop
+
+- 10 gold each round, +2 if you won your last fight. Gold is kept.
+- Five offers from all thirteen moves. Reroll: 2 gold. The lock holds the offers you have for the next round.
+- Your offers come from your own bag: 12 copies of each move. Copies you hold are out of it; offers you pass on and moves you sell go back.
+- Scouting: open any fighter for his last fielded moves (not their order), stats, gear, life and results.
 - With an odd number left, one fighter fights the last fallen fighter's last build; losing to it costs life, beating it gives nothing.
 
 ### Lobby life
@@ -34,34 +48,21 @@ Eight fighters, one lobby: you and seven bots. Each round you see who you fight 
 
 ### Moves
 
-| Move | Tier | Gold | Time | Does |
-|---|---|---|---|---|
-| Punch | 0 | free | 1.0 | Hits for 60% |
-| Heavy Swing | 1 | 2 | 2.0 | Hits for 220% |
-| Jabs | 1 | 2 | 1.2 | 3 hits of 40% |
-| Sting | 1 | 2 | 1.0 | Poison 2 |
-| Parry | 1 | 2 | 0.6 | Stops the next hit |
-| Wind Up | 1 | 2 | 0.8 | Next hit or poison ×2 |
-| Haymaker | 2 | 4 | 3.0 | Hits for 450% |
-| Flurry | 2 | 4 | 1.5 | 5 hits of 40% |
-| Venom | 2 | 4 | 1.2 | Poison 4 |
-| Quick Feet | 2 | 4 | 0.4 | Next move half time |
-| Executioner | 3 | 6 | 4.0 | Hits for 800% |
-| Whirlwind | 3 | 6 | 2.0 | 8 hits of 45% |
-| Blight | 3 | 6 | 1.5 | Poison 8 |
-
-### Gear
-
-| Piece | I (10) | II (25) | III (50) |
+| Move | Gold | Time | Does |
 |---|---|---|---|
-| Heavy weapon | 20 | 30 | 45 |
-| Light blades | 12, +5 per hit | 18, +8 | 27, +12 |
-| Dagger | 10, Speed 30 | 12, Speed 60 | 15, Speed 100 |
-| Plate | Armour 40 | 70 | 100 |
-| Padded | Health +25% | +45% | +65% |
-| Ring of Strength | Strength 30 | 50 | 70 |
-| Ring of Speed | Speed 20 | 35 | 50 |
-| Ring of Armour | Armour 30 | 50 | 70 |
-| Ring of Health | Health +20% | +35% | +50% |
-
-Bare hands are a weapon of 10.
+| Punch | start | 1.0 | Hit 5 |
+| Kick | start | 1.6 | Hit 9 |
+| Guard | start | 0.8 | Shield 5 |
+| Jabs | 2 | 1.2 | 3 hits of 4 |
+| Rising Strike | 2 | 1.0 | Hit 6, and 3 more each time it lands in this fight |
+| Sting | 4 | 1.0 | Poison 3 for 5 seconds |
+| Haymaker | 6 | 3.0 | Hit 60 |
+| Block | 2 | 0.8 | Shield 12 |
+| Brace | 2 | 0.8 | The next 8 hits against you each do 3 less |
+| Roll | 4 | 0.8 | The next hit you take deals 50% |
+| Second Wind | 4 | 1.2 | Heal 15 and clear your poison |
+| Iron Skin | 6 | 1.5 | +15 Armour for the rest of the fight |
+| Wind Up | 2 | 0.8 | Your next attack is doubled |
+| Quick Feet | 4 | 0.4 | Your next move takes half its time |
+| Momentum | 6 | 1.5 | Your moves are 10% faster for the rest of the fight |
+| Battle Cry | 6 | 1.5 | +2 Strength for the rest of the fight |

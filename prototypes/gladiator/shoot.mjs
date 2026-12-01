@@ -10,7 +10,7 @@ export const launch = () => puppeteer.launch({ executablePath: exe, headless: tr
 export const VPS = [{ width: 1512, height: 800 }, { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }];
 const shot = (page, name) => page.screenshot({ path: new URL(`./shots/${name}.png`, import.meta.url).pathname });
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-// node shoot.mjs look: a quick look at the shop, the armoury and a fight at both sizes
+// node shoot.mjs look [rounds] [fight ms]: a quick look at the shop and a fight at both sizes
 if (process.argv[2] === 'look') {
   const b = await launch(); const errors = [];
   for (const vp of VPS) {
@@ -20,19 +20,16 @@ if (process.argv[2] === 'look') {
     await page.evaluate(() => localStorage.clear()); await page.reload();
     await sleep(600);
     for (let r = 0; r < (+process.argv[3] || 0); r++) {
-      await page.evaluate(() => window.__glad.autoShop()); await sleep(200);
-      await page.click('#fight'); await sleep(1500);
+      await page.evaluate(() => { window.__glad.test({ life: 20 }); window.__glad.autoShop(); }); await sleep(200);
+      await page.click('#fight'); await page.waitForSelector('[data-skip]', { timeout: 60000 });
       await page.evaluate(() => document.querySelector('[data-skip]').click()); await sleep(300);
       await page.evaluate(() => document.getElementById('tores').click()); await sleep(200);
       await page.evaluate(() => document.getElementById('next').click()); await sleep(1200);
     }
     await page.evaluate(() => window.__glad.autoShop()); await sleep(1500);
     await shot(page, `look-shop-${vp.width}`);
-    await page.evaluate(() => document.querySelector('[data-slot]').click()); await sleep(300);
-    await shot(page, `look-armoury-${vp.width}`);
-    await page.evaluate(() => document.querySelector('#armoury [data-close]').click()); await sleep(200);
-    await page.evaluate(() => document.getElementById('fight').click());
-    await sleep(+process.argv[4] || 7000);
+    await page.evaluate(() => document.getElementById('fight').click()); await page.waitForSelector('[data-skip]', { timeout: 60000 });
+    await sleep(+process.argv[4] || 5000);
     await shot(page, `look-fight-${vp.width}`);
     await page.evaluate(() => document.querySelector('[data-skip]').click()); await sleep(600);
     await shot(page, `look-account-${vp.width}`);

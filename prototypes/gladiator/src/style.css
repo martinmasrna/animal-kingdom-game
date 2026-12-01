@@ -545,3 +545,87 @@ body.dragging .sell span, body.selecting .sell span, body.dragging .sell .coin, 
   .card.l .nm { font-size: 24px; padding: 14px 10px 0; } .card.l .tm { font-size: 17px; padding: 6px 10px 0; } .card.l .rk { top: 52px; }
 }
 .cps { bottom: 27px; } .card .tx { font-size: 11.5px; }
+
+/* ================================================================ second version */
+/* kinds: attack red, defence blue, utility violet, Sting green */
+.card.attack, .blk.attack { --k: var(--hit); --k2: var(--hit2); } .blk.attack { --k2: #5a2814; }
+.card.defence, .blk.defence { --k: var(--guard); --k2: var(--guard2); } .blk.defence { --k2: #183559; }
+.card.utility, .blk.utility { --k: var(--trick); --k2: var(--trick2); } .blk.utility { --k2: #3a2563; }
+.pips i.attack, .fdeck i.attack { --k: var(--hit); } .pips i.defence, .fdeck i.defence { --k: var(--guard); } .pips i.utility, .fdeck i.utility { --k: var(--trick); }
+.card .num .ic { width: 22px; height: 22px; }
+.card.defence .num .ic, .card.utility .num .ic { width: 26px; height: 26px; }
+
+.card.starter { opacity: .7; }
+.card.l.defence .num .ic, .card.l.utility .num .ic { width: 44px; height: 44px; }
+.card.c.defence .num .ic, .card.c.utility .num .ic { width: 16px; height: 16px; }
+.card.s .tm, .card.c .tm { padding: 0; }
+
+/* the triple: one mark per copy held at this rank */
+.trip { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); display: flex; gap: 4px; }
+.trip i { width: 12px; height: 12px; transform: rotate(45deg); border-radius: 2px; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.25); }
+.trip i.on { background: var(--gold); box-shadow: none; }
+.trip i.add { background: rgba(242,193,78,.35); box-shadow: inset 0 0 0 2px var(--gold); animation: blink 1s ease-in-out infinite; }
+.card.twin { box-shadow: 0 0 0 2px var(--gold), 0 3px 10px rgba(0,0,0,.45); }
+.offer.own { box-shadow: 0 0 0 2px rgba(242,193,78,.55), 0 3px 10px rgba(0,0,0,.45); }
+.offer.completes { box-shadow: 0 0 0 3px var(--gold), 0 0 22px rgba(242,193,78,.7); animation: glow 1.4s ease-in-out infinite; }
+.offer.completes::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(ellipse at 50% 100%, rgba(242,193,78,.28), transparent 60%); pointer-events: none; }
+.card.merged { animation: merged .9s ease-out; z-index: 2; }
+@keyframes merged { 0% { transform: scale(.7); box-shadow: 0 0 0 4px #fff, 0 0 60px rgba(242,193,78,1); } 40% { transform: scale(1.12); box-shadow: 0 0 0 4px var(--gold), 0 0 50px rgba(242,193,78,.9); } 100% { transform: none; } }
+.card.merged .rk { animation: rkpop .9s ease-out; } @keyframes rkpop { 0%, 30% { transform: scale(2.4); } }
+.flyin { transition: transform .45s cubic-bezier(.5,0,.8,.4), opacity .45s ease-in; }
+.card .rk { font-size: 17px; }
+
+/* the shop controls: reroll and lock */
+.shopctl { display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; }
+.reroll { height: 78px; }
+.lockb { width: 72px; height: 52px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line2); display: grid; place-items: center; color: var(--ink2); }
+.lockb svg { width: 24px; height: 24px; }
+.lockb.on { background: #3b2f12; border-color: var(--gold); color: var(--gold); }
+.offers.locked { box-shadow: inset 0 0 0 2px rgba(242,193,78,.6); }
+
+/* the fighter: four stats with a step each, the gear slot with its three pieces */
+.hero { display: flex !important; flex-direction: column; gap: 10px !important; }
+.heroF { height: 150px; } .heroF .fig { height: 150px; width: auto; max-width: none; }
+.hero .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.srow { grid-template-columns: 22px 1fr; grid-template-rows: auto auto; height: auto; padding: 8px 10px; gap: 6px 8px; }
+.srow > svg { width: 20px; height: 20px; }
+.srow b { font-size: 26px; }
+.step { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; height: 32px; padding: 0 10px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line2); font: 700 17px/1 var(--cond); color: var(--ink); }
+.step .pr { display: flex; align-items: center; gap: 4px; color: var(--gold); }
+.step:hover:not(:disabled) { border-color: var(--gold); }
+.step:disabled { opacity: .4; }
+.gear { display: flex; flex-direction: column; gap: 6px; }
+.gp { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.25); border: 1px solid var(--line2); text-align: left; }
+.gp .gi { width: 30px; height: 30px; color: var(--ink2); } .gp .gi svg { width: 100%; height: 100%; }
+.gp .gt { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .gp .gt b { font: 700 17px/1 var(--cond); color: var(--ink); } .gp .gt span { font-size: 12px; line-height: 1.2; color: var(--ink2); }
+.gp .pr { display: flex; align-items: center; gap: 4px; font: 700 18px/1 var(--cond); color: var(--gold); }
+.gp:hover:not(:disabled) { border-color: var(--gold); }
+.gp:disabled { opacity: .45; }
+.gp.worn { border: 2px solid var(--me); background: rgba(63,208,207,.12); } .gp.worn .gi { color: var(--me); }
+.sg svg { width: 16px; height: 16px; }
+
+/* the fight: counts on icons */
+.chip b { font: 700 16px/1 var(--cond); color: #fff; }
+.chip.buff { color: #ffe7a8; background: #3b2f12; border-color: var(--gold2); }
+.float.cured { color: #fff; font-size: 34px; text-shadow: 0 0 10px rgba(255,255,255,.9); opacity: .9; }
+.float.cured svg { color: var(--poison); }
+.float.heal svg, .float.shd svg { width: .75em; height: .75em; }
+.an.guard svg { color: var(--guard); } .an.heal svg { color: var(--heal); } .an.poison svg { color: var(--poison); }
+.ab i.guard { background: var(--guard); } .ab i.heal { background: var(--heal); } .ab i.hit { background: var(--hit); }
+.an svg { width: 20px; height: 20px; }
+@media (max-width: 700px) {
+  .heroF { height: 110px; } .heroF .fig { height: 110px; }
+  .srow b { font-size: 22px; } .step { height: 30px; font-size: 16px; }
+  .shopctl { flex-direction: row; } .shopctl .reroll { flex: 1; height: 44px; } .lockb { height: 44px; }
+  .trip { bottom: 28px; } .trip i { width: 10px; height: 10px; }
+}
+@media (max-width: 700px) {
+  .hero { order: 4; } .scout { order: 5; } .side .go { order: 6; }
+  .heroF { display: none; }
+  .hero .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .srow { padding: 6px; gap: 4px; grid-template-columns: 18px 1fr; } .srow > svg { width: 16px; height: 16px; } .srow b { font-size: 19px; }
+  .step { flex-direction: column; height: auto; padding: 4px 2px; gap: 3px; font-size: 15px; justify-content: center; }
+  .gp { padding: 6px 8px; } .gp .gt span { font-size: 11.5px; }
+}
+.card.l .tm { padding-top: 12px; }
+@media (max-width: 700px) { .shop .card .tm { padding-top: 5px; } .shop .card .num { padding-top: 3px; } }
