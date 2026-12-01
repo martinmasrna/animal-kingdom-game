@@ -3,7 +3,7 @@
 // log on one clock; every event carries both fighters' state.
 import { MOVES, GEAR, DECK_SIZE, BENCH, REROLL, LOBBY_LIFE, MERGE, STEP, STEP_PRICE, STAT_KEYS, GEAR_PRICE, BLEED_START, POISON_SECS, BRACE_HITS } from './data.js';
 import { fight, moveTime, hitBase, num, statsOf, newLobby, startRound, resolveRound, alive, opponentOf, cardOf, deckCards, benchCards,
-  canBuy, buy, sellMove, sellValue, moveTo, canReroll, reroll, toggleLock, canStep, buyStep, stepPrice, canBuyGear, buyGear, gearCost, priceOf, heldOf, completesMerge } from './engine.js';
+  canBuy, buy, sellMove, sellValue, moveTo, canReroll, reroll, toggleLock, canStep, buyStep, stepPrice, setRound, canBuyGear, buyGear, gearCost, priceOf, heldOf, completesMerge } from './engine.js';
 import { botTurn, BOT_STYLES } from './bot.js';
 
 const $ = (id) => document.getElementById(id);
@@ -464,7 +464,7 @@ ui.topRight = shopTop;
 
 // ------------------------------------------------------------------ the fighter panel: four stats with a step each, the gear slot with its three pieces
 function heroHTML() {
-  const P = me(), st = statsOf(P.steps);
+  setRound(G.L.round); const P = me(), st = statsOf(P.steps);
   const stat = (k) => `<div class="srow s-${k}" id="st-${k}">${STAT_IC[k]}<b>${st[k]}</b><button class="step" data-step="${k}"${canStep(P, k) ? '' : ' disabled'}><span>+${STEP[k]}</span><span class="pr"><i class="coin s"></i>${stepPrice(P, k)}</span></button></div>`;
   const piece = (id) => {
     const worn = P.gear === id, cost = gearCost(P, id);
@@ -483,7 +483,7 @@ const sortForShow = (deck) => deck.filter(Boolean).sort((a, b) => MOVES[b.id].pr
 function scoutHTML(seat) {
   const L = G.L, P = L.players[seat < 0 ? L.ghostOf : seat];
   if (!P) return '<div class="scout"></div>';
-  const last = P.last, steps = last ? last.steps : P.steps, gear = last ? last.gear : P.gear, st = statsOf(steps);
+  setRound(G.L.round); const last = P.last, steps = last ? last.steps : P.steps, gear = last ? last.gear : P.gear, st = statsOf(steps);
   const moves = last ? sortForShow(last.deck).map(c => moveHTML(c.id, { rank: c.rank, str: st.str, spd: st.spd, size: 'c' })).join('') : '';
   return `<div class="scout${P.out ? ' out' : ''}">
     <div class="sh"><span class="stok">${figureSVG(LOOK[P.seat], gear, 'sfig')}${seat === opponentOf(L, 0) ? `<span class="vs">${I.swords}</span>` : ''}</span>
@@ -495,7 +495,7 @@ function scoutHTML(seat) {
 
 // ------------------------------------------------------------------ the shop screen
 function shopHTML() {
-  const L = G.L, P = me(), st = statsOf(P.steps);
+  const L = G.L; setRound(L.round); const P = me(), st = statsOf(P.steps);
   const deck = deckCards(P), bench = benchCards(P);
   const heldN = (c) => heldOf(P, c.id, c.rank).length;
   const own = (c, zone, i) => moveHTML(c.id, { rank: c.rank, str: st.str, spd: st.spd, held: MOVES[c.id].price && c.rank < 3 ? heldN(c) : 0, attrs: `data-i="${i}" data-uid="${c.uid}"`,

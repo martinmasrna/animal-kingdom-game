@@ -29,7 +29,7 @@ export const MOVES = {
 for (const [id, m] of Object.entries(MOVES)) m.id = id;
 export const STARTERS = ['PUNCH', 'KICK', 'GUARD'];
 export const SOLD = Object.keys(MOVES).filter(id => MOVES[id].price > 0);
-export const RANK_MUL = [0, 1, 1.5, 2.25];   // each rank multiplies the move's number by 1.5 (and divides the time of Roll, Wind Up, Quick Feet)
+export const RANK_MUL = [0, 1, 2, 4];        // each rank doubles the move's number (and halves the time of Roll, Wind Up, Quick Feet)
 export const MERGE = 3;                      // three copies of one rank merge into one of the next
 export const MAX_RANK = 3;
 export const POISON_SECS = 5;                // a dose of poison lasts this long
@@ -40,7 +40,7 @@ export const QUICK_MUL = 0.5;
 
 // ------------------------------------------------------------------ stats
 // A step costs STEP_PRICE gold and gives the stat this much. Health starts at HEALTH_START.
-export const HEALTH_START = 200;
+export const HEALTH_START = 150, HEALTH_ROUND = 40;   // Health in round r: 150 + 40 (r - 1), the same for everyone, plus bought steps
 export const STEP_PRICE = 2, STEP_PRICE_UP = 1;   // a step costs 2, and 1 more each time that stat is bought
 export const STEP = { hp: 30, str: 1, spd: 10, arm: 10 };
 export const STAT_KEYS = ['hp', 'str', 'spd', 'arm'];

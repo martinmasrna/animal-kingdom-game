@@ -1,7 +1,7 @@
 // Gladiator: the rules. The fight (exact, no randomness) and the lobby (gold, own bag of moves,
 // shop, copies that merge in threes, stats, gear, deck and bench, pairings, lobby life). Numbers live in data.js.
 import { MOVES, SOLD, STARTERS, RANK_MUL, MERGE, MAX_RANK, POISON_SECS, BRACE_HITS, ROLL_MUL, WINDUP_MUL, QUICK_MUL,
-  HEALTH_START, STEP_PRICE, STEP_PRICE_UP, STEP, GEAR, GEAR_PRICE, GEAR_SELL, GEAR_PCT, OPENER_SECS, ENDURANCE_SECS,
+  HEALTH_START, HEALTH_ROUND, STEP_PRICE, STEP_PRICE_UP, STEP, GEAR, GEAR_PRICE, GEAR_SELL, GEAR_PCT, OPENER_SECS, ENDURANCE_SECS,
   BLEED_START, BLEED_STEP, GOLD, WIN_GOLD, SHOP_SIZE, REROLL, BAG_COPIES, DECK_SIZE, BENCH,
   SEATS, LOBBY_LIFE, LIFE_LOSS } from './data.js';
 
@@ -11,9 +11,11 @@ export const copiesIn = (rank) => MERGE ** (rank - 1);       // bought copies on
 // ------------------------------------------------------------------ stats
 // steps: { hp, str, spd, arm } steps bought. Returns the stats.
 export const noSteps = () => ({ hp: 0, str: 0, spd: 0, arm: 0 });
+let ROUND = 1;                                   // the round the lobby is in: Health rises with it
+export const setRound = (r) => { ROUND = Math.max(1, r || 1); };
 export function statsOf(steps) {
   const s = steps || noSteps();
-  return { hp: HEALTH_START + STEP.hp * s.hp, str: STEP.str * s.str, spd: STEP.spd * s.spd, arm: STEP.arm * s.arm };
+  return { hp: HEALTH_START + HEALTH_ROUND * (ROUND - 1) + STEP.hp * s.hp, str: STEP.str * s.str, spd: STEP.spd * s.spd, arm: STEP.arm * s.arm };
 }
 // a fighter for the fight: deck [{id, rank} | null], stats from steps, gear id or null
 export function fighterOf(deck, steps, gear) {
@@ -206,7 +208,7 @@ function drawShop(L, P) {
 function returnShop(P) { for (const id of P.shop) if (id) P.bag[id]++; P.shop = []; }
 
 export function startRound(L) {
-  L.round++;
+  L.round++; setRound(L.round);
   const rng = lrng(L), A = alive(L);
   for (const P of A) {
     P.income = incomeOf(P.wonLast); P.gold += P.income; P.rerolls = 0; P.merged = [];
@@ -335,6 +337,7 @@ export const fighterOfLast = (last) => fighterOf(last.deck, last.steps, last.gea
 const blank = () => fighterOf(STARTERS.map(id => ({ id, rank: 1 })).concat([null, null, null]), noSteps(), null);
 // every pair fights; losers lose lobby life; the dead are placed. Returns this round's results.
 export function resolveRound(L) {
+  setRound(L.round);
   for (const P of alive(L)) if (!P.locked) returnShop(P);
   const res = [];
   const ghost = L.ghostOf != null ? L.players[L.ghostOf] : null;

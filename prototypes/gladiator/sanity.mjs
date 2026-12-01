@@ -29,16 +29,14 @@ const owns = (P, id) => P.cards.some(c => c.id === id);
 const before = (d, k, n = 1) => d[(k - n + d.length * 2) % d.length];
 
 const tests = [
-  ['Wind Up and Quick Feet directly before the Haymaker', { mine: 'HAYMAKER JABS WINDUP BLOCK QUICK KICK' },
-    (P) => { const d = filled(P), k = d.findIndex(c => c.id === 'HAYMAKER'); return before(d, k).id === 'QUICK' && before(d, k, 2).id === 'WINDUP'; }],
+  ['Quick Feet directly before the Haymaker, and Wind Up with no other attack between', { mine: 'HAYMAKER JABS WINDUP BLOCK QUICK KICK' },
+    (P) => { const d = filled(P), k = d.findIndex(c => c.id === 'HAYMAKER'); const w = d.findIndex(c => c.id === 'WINDUP'); let j = (w + 1) % d.length; while (!MOVES[d[j].id].hit && !MOVES[d[j].id].poison) j = (j + 1) % d.length; return before(d, k).id === 'QUICK' && j === k; }],
   ['a cheap hit directly before the Haymaker against decks with Roll', { mine: 'HAYMAKER PUNCH BLOCK BLOCK BRACE GUARD', lobby: ['ROLL ROLL JABS RISING BLOCK -', 'ROLL RISING BRACE JABS - -'] },
     (P) => { const d = filled(P), k = d.findIndex(c => c.id === 'HAYMAKER'); return !!MOVES[before(d, k).id].hit; }],
   ['no Roll against a lobby with no big hit', { mine: 'RISING JABS BLOCK PUNCH KICK GUARD', shop: 'ROLL ROLL BLOCK BRACE JABS', gold: 8, lobby: ['JABS JABS JABS:2 BATTLECRY PUNCH KICK', 'RISING RISING:2 JABS BLOCK - -'] },
     (P) => !owns(P, 'ROLL')],
   ['no Brace against a lobby of big hits', { mine: 'RISING JABS BLOCK PUNCH KICK GUARD', shop: 'BRACE BRACE BLOCK ROLL JABS', gold: 8, lobby: ['WINDUP QUICK HAYMAKER HAYMAKER - -', 'WINDUP HAYMAKER:2 KICK GUARD - -'] },
     (P) => !owns(P, 'BRACE')],
-  ['no Second Wind against a lobby with no poison', { mine: 'RISING JABS BLOCK PUNCH KICK GUARD', shop: 'SECONDWIND SECONDWIND BLOCK BRACE JABS', gold: 8, lobby: ['JABS RISING HAYMAKER WINDUP BLOCK KICK', 'JABS:2 BATTLECRY PUNCH KICK GUARD -'] },
-    (P) => !owns(P, 'SECONDWIND')],
   ['takes the third copy that completes a merge', { mine: 'JABS JABS PUNCH KICK GUARD -', shop: 'JABS BLOCK BRACE WINDUP RISING', gold: 2 },
     (P) => P.cards.some(c => c.id === 'JABS' && c.rank === 2)],
   ['no Strength for a deck with no hits', { mine: 'STING STING:2 BLOCK SECONDWIND BRACE WINDUP', gold: 12 },

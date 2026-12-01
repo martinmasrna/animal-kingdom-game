@@ -3,7 +3,7 @@
 // order a deck (an obvious order, then hill climbing over orders).
 import { MOVES, GEAR, DECK_SIZE, BENCH, REROLL, STEP_PRICE, STAT_KEYS, MERGE } from './data.js';
 import { fight, makeRng, fighterOf, fighterOfLast, alive, opponentOf, cardOf, deckCards, benchCards, canBuy, buy, sellMove, reroll, canReroll,
-  buyGear, canBuyGear, gearCost, buyStep, canStep, stepPrice, priceOf, num, moveTime, statsOf, heldOf, completesMerge, noSteps } from './engine.js';
+  buyGear, canBuyGear, gearCost, buyStep, canStep, stepPrice, setRound, priceOf, num, moveTime, statsOf, heldOf, completesMerge, noSteps } from './engine.js';
 
 // ------------------------------------------------------------------ styles
 // like: how much the style wants each move, stat step or piece of gear (0..6)
@@ -134,6 +134,7 @@ export function climb(order, val, maxPasses = 4) {
 // ------------------------------------------------------------------ a bot's whole shop phase
 // cfg: { style, effort, never: [what it may not buy], only: [the only things it may buy besides moves] }
 export function botTurn(L, seat, cfg = {}, rngSeed = 1) {
+  setRound(L.round);
   const P = L.players[seat], rng = makeRng(rngSeed ^ (L.round * 1013 + seat * 7));
   const style = cfg.style || P.style, effort = cfg.effort || 1;
   const T = makeTargets(L, P, rng, effort > 1 ? 4 : 3);
@@ -149,7 +150,7 @@ export function botTurn(L, seat, cfg = {}, rngSeed = 1) {
     if (completesMerge(P, id)) {
       const held = heldOf(P, id, 1), first = held[0];
       const o = cur.order.map(c => (c && c.uid === first.uid ? { ...c, rank: 2 } : c && held.some(h => h.uid === c.uid) ? null : c));
-      return [{ t: 'buy', i, id, to: undefined, order: o, gain: val(o) - cur.v + 0.25, price: priceOf(id), merge: true }];
+      return [{ t: 'buy', i, id, to: undefined, order: o, gain: val(o) - cur.v + 0.5, price: priceOf(id), merge: true }];
     }
     const out = [];
     const pair = heldOf(P, id, 1).length === MERGE - 2 ? 0.02 : 0;      // a second copy: a pair to complete
@@ -173,7 +174,7 @@ export function botTurn(L, seat, cfg = {}, rngSeed = 1) {
     for (const g of Object.keys(GEAR)) if (canBuyGear(P, g) && !never.has(g) && (!cfg.only || cfg.only.includes(g))) opts.push({ t: 'gear', id: g, gain: boost(style, g, val(cur.order, P.steps, g) - cur.v), price: gearCost(P, g) });
     const score = (o) => o.gain - 0.006 * o.price;
     opts.sort((a, b) => score(b) - score(a));
-    const top = opts.find(o => o.gain > 0.01);
+    const top = opts.find(o => o.gain > (o.t === 'buy' && ANSWERS.has(o.id) && !o.merge ? 0.08 : 0.01));
     if (top) { apply(top); continue; }
     // nothing worth it: reroll a few times while gold is left over
     if (canReroll(L, P) && P.gold >= REROLL + 4 && P.rerolls < 2 + (effort > 1 ? 2 : 0)) { reroll(L, P); log.push('reroll'); continue; }

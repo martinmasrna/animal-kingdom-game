@@ -13,8 +13,8 @@ const cases = [
     const r = fight(F('JABS'), F('BRACE', { hp: 100 }), true); const h = ev(r, 'hit', 0); return near(h.t, 1.2) && near(h.n, 3) && h.st[1].brace === 5; }],
   ['Haymaker into three Blocks: 36 soaked, 24 to Health', () => {
     const r = fight(F('HAYMAKER'), F('BLOCK', { hp: 100 }), true); const h = ev(r, 'hit', 0); return near(h.t, 3) && near(h.soaked, 36) && near(h.n, 24); }],
-  ['Sting every second, 5 s doses: 30 by 5 s, then 15 a second: 200 Health falls at 16.33 s', () => {
-    const r = fight(F('STING'), F('GUARD')); return near(r.t, 5 + 170 / 15) && r.winner === 0; }],
+  ['Sting every second, 5 s doses: 30 by 5 s, then 15 a second: 150 Health falls at 13.0 s', () => {
+    const r = fight(F('STING'), F('GUARD')); return near(r.t, 13) && r.winner === 0; }],
   ['Second Wind heals only up to full (0.6 lost to poison) and clears the poison', () => {
     const r = fight(F('STING'), F('SECONDWIND'), true); const h = ev(r, 'heal', 1); return near(h.t, 1.2) && near(h.n, 0.6) && h.cured && h.st[1].poison === 0; }],
   ['Wind Up waits through Block and doubles Sting: a dose of 6', () => {
@@ -23,15 +23,15 @@ const cases = [
     const r = fight(F('QUICK HAYMAKER'), DUMMY(), true); return near(ev(r, 'hit', 0).t, 1.9); }],
   ['Rising Strike: 6, 9, 12', () => {
     const r = fight(F('RISING'), DUMMY(), true); return [0, 1, 2].every(k => near(ev(r, 'hit', 0, k).n, 6 + 3 * k)); }],
-  ['Rank 2 Jabs: 3 hits of 6; rank 2 Roll takes 0.8/1.5 s; rank 3 Wind Up 0.8/2.25 s', () => {
+  ['Rank 2 Jabs: 3 hits of 8; rank 2 Roll takes 0.4 s; rank 3 Wind Up 0.2 s', () => {
     const a = fight(F('JABS:2'), DUMMY(), true), b = fight(F('ROLL:2'), DUMMY(), true), c = fight(F('WINDUP:3 PUNCH'), DUMMY(), true);
-    return near(ev(a, 'hit', 0).n, 18) && near(ev(b, 'roll', 0).t, 0.8 / 1.5) && near(ev(c, 'hit', 0).t, 0.8 / 2.25 + 1); }],
+    return near(ev(a, 'hit', 0).n, 24) && near(ev(b, 'roll', 0).t, 0.4) && near(ev(c, 'hit', 0).t, 1.2); }],
   ['Momentum then Punch: 1.5 + 1.0 × 100/110', () => {
     const r = fight(F('MOMENTUM PUNCH'), DUMMY(), true); return near(ev(r, 'hit', 0).t, 1.5 + 100 / 110); }],
   ['Battle Cry then Jabs: 3 hits of 6', () => {
     const r = fight(F('BATTLECRY JABS'), DUMMY(), true); return near(ev(r, 'hit', 0).n, 18); }],
-  ['Iron Skin twice, then a rank 2 Punch into it: 7.5 × 100/130', () => {
-    const r = fight(F('PUNCH:2'), F('IRONSKIN', { hp: 100 }), true); const h = r.log.find(x => x.e === 'hit' && x.t > 3.05); return near(h.n, 7.5 * 100 / 130); }],
+  ['Iron Skin twice, then a rank 2 Punch into it: 10 × 100/130', () => {
+    const r = fight(F('PUNCH:2'), F('IRONSKIN', { hp: 100 }), true); const h = r.log.find(x => x.e === 'hit' && x.t > 3.05); return near(h.n, 10 * 100 / 130); }],
   ['Endurance: the Punch at 21 s does 6.5, the one at 19 s does 5', () => {
     const r = fight(F('PUNCH', {}, 'ENDURANCE'), DUMMY({ hp: 100 }), true); const at = (t) => r.log.find(x => x.e === 'hit' && near(x.t, t)).n; return near(at(19), 5) && near(at(21), 6.5); }],
   ['Opener on poison: a dose of 3 drains 3.9 a second before 10 s', () => {
