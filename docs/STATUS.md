@@ -6,6 +6,8 @@ The map. Read it first each session and keep it current: when something here cha
 
 *Animal Kingdom* is a two-player card game Martin is designing, meant to become a digital game people play competitively. The path: design a game that is fun and deep (only humans can judge it), get other people playing it, stabilise the rules and cards, balance it, go public.
 
+**The game being built is a deckbuilder autobattler, from scratch** (decided 2026-11-30, workspace `AGENTS.md`). It is being searched for with rules toys under `prototypes/`; the current one is [`prototypes/gladiator/`](../prototypes/gladiator/README.md), and work on the autobattler starts at its README. Everything below describes the two-player mana game, which is what the servers run.
+
 **Now: designing the mana game.** On 2026-11-20 Martin made the mana ruleset the whole game ("Literally nothing else than what's currently on the staging server (and localhost 8000) matters") and the old rules, their 71 animals, bots and tools were deleted. The game is set in a world of our own, not on Earth (Martin, 2026-11-19: "I thought about it and it's 1000% the right decision"), and its cards are not traditional Earth animals (Martin, 2026-11-20: "alltogether, at least the traditional Earth animals"). What the cards and the world are instead is open. Every number and rule below is a working version from his playtests, not settled.
 
 ## The rules as they play
