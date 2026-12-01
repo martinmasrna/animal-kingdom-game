@@ -403,7 +403,7 @@ const me = () => G.L.players[0];
 function save() { try { localStorage.setItem(SAVE, JSON.stringify({ L: G.L, view: G.view, botsRound: G.botsRound, speedIx, seenRound: G.seenRound })); } catch (e) {} }
 function load() {
   try { localStorage.removeItem('gladiator-lobby-1'); } catch (e) {}
-  try { const o = JSON.parse(localStorage.getItem(SAVE)); if (o && o.L && o.L.v === 3) { G.L = o.L; G.view = o.view; G.botsRound = o.botsRound; speedIx = o.speedIx || 0; G.seenRound = o.seenRound || 0; return true; } } catch (e) {}
+  try { const o = JSON.parse(localStorage.getItem(SAVE)); if (o && o.L && o.L.v === 4) { G.L = o.L; G.view = o.view; G.botsRound = o.botsRound; speedIx = o.speedIx || 0; G.seenRound = o.seenRound || 0; return true; } } catch (e) {}
   return false;
 }
 function newGame() {

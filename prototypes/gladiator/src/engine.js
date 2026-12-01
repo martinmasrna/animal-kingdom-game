@@ -169,7 +169,7 @@ function lrng(L) {
 // his deck is six slots, each a uid or 0 for empty; his bench is up to five uids.
 export const priceOf = (id) => MOVES[id].price;
 export function newLobby(seed, styles, humanSeat = 0) {
-  const L = { v: 3, seed, rs: (seed * 2654435761) | 0 || 1, round: 0, uid: 1, players: [], pairs: [], ghostOf: null, last: [], over: false, outOrder: [] };
+  const L = { v: 4, seed, rs: (seed * 2654435761) | 0 || 1, round: 0, uid: 1, players: [], pairs: [], ghostOf: null, last: [], over: false, outOrder: [] };
   for (let i = 0; i < SEATS; i++) {
     const P = { seat: i, human: i === humanSeat, style: styles[i], life: LOBBY_LIFE, gold: 0, cards: [], deck: Array(DECK_SIZE).fill(0), bench: [],
       steps: noSteps(), gear: null, bag: {}, shop: [], locked: false, rerolls: 0, last: null, results: [], out: false, place: 0, wonLast: false, income: 0, merged: [] };
