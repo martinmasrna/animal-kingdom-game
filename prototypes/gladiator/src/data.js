@@ -12,19 +12,19 @@ export const MOVES = {
   KICK: mk('Kick', 'attack', 0, 1.6, { hit: 9, hits: 1 }),
   GUARD: mk('Guard', 'defence', 0, 0.8, { shield: 5 }),
   IDLE: mk('Idle', 'junk', 0, 1.0, {}),      // what an empty deck slot plays: one second of nothing
-  JABS: mk('Jabs', 'attack', 2, 1.2, { hit: 4, hits: 3 }),
+  JABS: mk('Jabs', 'attack', 2, 1.2, { hit: 5, hits: 3 }),
   RISING: mk('Rising Strike', 'attack', 2, 1.0, { hit: 6, hits: 1, grow: 3 }),
-  STING: mk('Sting', 'attack', 4, 1.0, { poison: 3 }),
-  HAYMAKER: mk('Haymaker', 'attack', 6, 3.0, { hit: 60, hits: 1 }),
+  STING: mk('Sting', 'attack', 4, 1.0, { poison: 4 }),
+  HAYMAKER: mk('Haymaker', 'attack', 6, 3.0, { hit: 45, hits: 1 }),
   BLOCK: mk('Block', 'defence', 2, 0.8, { shield: 12 }),
   BRACE: mk('Brace', 'defence', 2, 0.8, { brace: 3 }),
   ROLL: mk('Roll', 'defence', 4, 0.8, { roll: true, halves: true }),
   SECONDWIND: mk('Second Wind', 'defence', 4, 1.2, { heal: 15, cure: true }),
-  IRONSKIN: mk('Iron Skin', 'defence', 6, 1.5, { armour: 15 }),
-  WINDUP: mk('Wind Up', 'utility', 2, 0.8, { windup: true, halves: true }),
-  QUICK: mk('Quick Feet', 'utility', 4, 0.4, { quick: true, halves: true }),
+  IRONSKIN: mk('Iron Skin', 'defence', 6, 1.5, { armour: 25 }),
+  WINDUP: mk('Wind Up', 'utility', 2, 1.0, { windup: true, halves: true }),
+  QUICK: mk('Quick Feet', 'utility', 4, 0.6, { quick: true, halves: true }),
   MOMENTUM: mk('Momentum', 'utility', 6, 1.5, { spd: 10 }),
-  BATTLECRY: mk('Battle Cry', 'utility', 6, 1.5, { str: 2 }),
+  BATTLECRY: mk('Battle Cry', 'utility', 6, 1.5, { str: 3 }),
 };
 for (const [id, m] of Object.entries(MOVES)) m.id = id;
 export const STARTERS = ['PUNCH', 'KICK', 'GUARD'];
@@ -42,13 +42,13 @@ export const QUICK_MUL = 0.5;
 // A step costs STEP_PRICE gold and gives the stat this much. Health starts at HEALTH_START.
 export const HEALTH_START = 150, HEALTH_ROUND = 40;   // Health in round r: 150 + 40 (r - 1), the same for everyone, plus bought steps
 export const STEP_PRICE = 2, STEP_PRICE_UP = 1;   // a step costs 2, and 1 more each time that stat is bought
-export const STEP = { hp: 30, str: 1, spd: 10, arm: 10 };
+export const STEP = { hp: 30, str: 1, spd: 5, arm: 6 };
 export const STAT_KEYS = ['hp', 'str', 'spd', 'arm'];
 
 // ------------------------------------------------------------------ gear: one slot, one piece
 export const GEAR_PRICE = 10;
 export const GEAR_PCT = 30;
-export const OPENER_SECS = 10, ENDURANCE_SECS = 20;
+export const OPENER_SECS = 10, ENDURANCE_SECS = 15;
 export const GEAR = {
   OPENER: { name: 'Opener' },          // you deal 30% more damage for the first 10 seconds
   LASTSTAND: { name: 'Last Stand' },   // below half Health, hits against you do 30% less damage

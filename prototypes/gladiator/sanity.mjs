@@ -33,7 +33,7 @@ const tests = [
     (P) => { const d = filled(P), k = d.findIndex(c => c.id === 'HAYMAKER'); const w = d.findIndex(c => c.id === 'WINDUP'); let j = (w + 1) % d.length; while (!MOVES[d[j].id].hit && !MOVES[d[j].id].poison) j = (j + 1) % d.length; return before(d, k).id === 'QUICK' && j === k; }],
   ['a cheap hit directly before the Haymaker against decks with Roll', { mine: 'HAYMAKER PUNCH BLOCK BLOCK BRACE GUARD', lobby: ['ROLL ROLL JABS RISING BLOCK -', 'ROLL RISING BRACE JABS - -'] },
     (P) => { const d = filled(P), k = d.findIndex(c => c.id === 'HAYMAKER'); return !!MOVES[before(d, k).id].hit; }],
-  ['no Roll against a lobby with no big hit', { mine: 'RISING JABS BLOCK PUNCH KICK GUARD', shop: 'ROLL ROLL BLOCK BRACE JABS', gold: 8, lobby: ['JABS JABS JABS:2 BATTLECRY PUNCH KICK', 'RISING RISING:2 JABS BLOCK - -'] },
+  ['no Roll against a lobby with no big hit', { mine: 'RISING JABS BLOCK PUNCH KICK GUARD', shop: 'ROLL ROLL BLOCK BRACE JABS', gold: 8, lobby: ['JABS JABS JABS:2 BATTLECRY PUNCH KICK', 'JABS JABS:2 JABS BLOCK - -'] },
     (P) => !owns(P, 'ROLL')],
   ['no Brace against a lobby of big hits', { mine: 'RISING JABS BLOCK PUNCH KICK GUARD', shop: 'BRACE BRACE BLOCK ROLL JABS', gold: 8, lobby: ['WINDUP QUICK HAYMAKER HAYMAKER - -', 'WINDUP HAYMAKER:2 KICK GUARD - -'] },
     (P) => !owns(P, 'BRACE')],

@@ -43,7 +43,7 @@ const GEAR_IC = {
   LASTSTAND: '<svg viewBox="0 0 24 24"><path d="M12 2 L20.5 5.5 V11.5 C20.5 16.6 16.9 20.4 12 22 C7.1 20.4 3.5 16.6 3.5 11.5 V5.5 Z M12 6 V18" fill="currentColor" stroke="#0e1117" stroke-width="2"/></svg>',
   ENDURANCE: '<svg viewBox="0 0 24 24"><path d="M6 2h12v3l-4.5 7 4.5 7v3H6v-3l4.5-7L6 5z M9 19h6l-3-4.5z" fill="currentColor" fill-rule="evenodd"/></svg>',
 };
-const GEAR_TX = { OPENER: '+30% damage for the first 10 s', LASTSTAND: 'Below half Health: −30% from hits', ENDURANCE: '+30% damage after 20 s' };
+const GEAR_TX = { OPENER: '+30% damage for the first 10 s', LASTSTAND: 'Below half Health: −30% from hits', ENDURANCE: '+30% damage after 15 s' };
 // eight fighters: a colour pair and a sigil each; 0 is always the player
 const LOOK = [
   { c1: '#3fd0cf', c2: '#1b7f86', sig: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>' },

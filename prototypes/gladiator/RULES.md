@@ -19,12 +19,12 @@ Eight fighters, one lobby: you and seven bots. Each round you see who you fight 
 
 ### Stats
 
-- Health is 150 in round 1 and rises by 40 every round for everyone; the other stats start at 0. A step gives +30 Health, +1 Strength, +10 Speed or +10 Armour. The first step of a stat costs 2 gold and each further step of that stat costs 1 more. Health does not rise by itself.
+- Health is 150 in round 1 and rises by 40 every round for everyone; the other stats start at 0. A step gives +30 Health, +1 Strength, +5 Speed or +6 Armour. The first step of a stat costs 2 gold and each further step of that stat costs 1 more.
 
 ### Gear
 
 - One slot. Each piece costs 10; buying another sells the one you wear for 5.
-- **Opener:** you deal 30% more damage for the first 10 seconds. **Last Stand:** below half Health, hits against you do 30% less. **Endurance:** after 20 seconds you deal 30% more damage. The percent applies to hits and to poison dealt in that time.
+- **Opener:** you deal 30% more damage for the first 10 seconds. **Last Stand:** below half Health, hits against you do 30% less. **Endurance:** after 15 seconds you deal 30% more damage. The percent applies to hits and to poison dealt in that time.
 
 ### Deck, bench and copies
 
@@ -53,16 +53,16 @@ Eight fighters, one lobby: you and seven bots. Each round you see who you fight 
 | Punch | start | 1.0 | Hit 5 |
 | Kick | start | 1.6 | Hit 9 |
 | Guard | start | 0.8 | Shield 5 |
-| Jabs | 2 | 1.2 | 3 hits of 4 |
+| Jabs | 2 | 1.2 | 3 hits of 5 |
 | Rising Strike | 2 | 1.0 | Hit 6, and 3 more each time it lands in this fight |
-| Sting | 4 | 1.0 | Poison 3 for 5 seconds |
-| Haymaker | 6 | 3.0 | Hit 60 |
+| Sting | 4 | 1.0 | Poison 4 for 5 seconds |
+| Haymaker | 6 | 3.0 | Hit 45 |
 | Block | 2 | 0.8 | Shield 12 |
 | Brace | 2 | 0.8 | The next 8 hits against you each do 3 less |
 | Roll | 4 | 0.8 | The next hit you take deals 50% |
 | Second Wind | 4 | 1.2 | Heal 15 and clear your poison |
-| Iron Skin | 6 | 1.5 | +15 Armour for the rest of the fight |
-| Wind Up | 2 | 0.8 | Your next attack is doubled |
-| Quick Feet | 4 | 0.4 | Your next move takes half its time |
+| Iron Skin | 6 | 1.5 | +25 Armour for the rest of the fight |
+| Wind Up | 2 | 1.0 | Your next attack is doubled |
+| Quick Feet | 4 | 0.6 | Your next move takes half its time |
 | Momentum | 6 | 1.5 | Your moves are 10% faster for the rest of the fight |
-| Battle Cry | 6 | 1.5 | +2 Strength for the rest of the fight |
+| Battle Cry | 6 | 1.5 | +3 Strength for the rest of the fight |

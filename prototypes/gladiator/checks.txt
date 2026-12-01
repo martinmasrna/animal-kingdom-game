@@ -1,48 +1,49 @@
-30 lobbies, 1314 fights
+60 lobbies, 2701 fights
 lobby length: median 14 rounds (10% 13, 90% 15)
-fights ended by the bleed: 11.6%; longest 57 s
+fights ended by the bleed: 22.9%; longest 75 s
 fight length by round: median (10%-90%), bleed share
-  round  1  n= 120   28.9 s (12.6-48.4)  bleed 28%
-  round  2  n= 120   21.9 s (10.4-45.9)  bleed 21%
-  round  3  n= 120   18.6 s (9.9-44.0)  bleed 16%
-  round  4  n= 120   17.4 s (9.0-42.2)  bleed 12%
-  round  5  n= 120   18.1 s (8.3-43.0)  bleed 13%
-  round  6  n= 120   17.6 s (8.4-40.5)  bleed 11%
-  round  7  n= 120   18.3 s (7.9-40.9)  bleed 11%
-  round  8  n= 111   18.9 s (8.1-33.5)  bleed 3%
-  round  9  n=  95   14.8 s (7.2-37.4)  bleed 7%
-  round 10  n=  78   15.9 s (6.6-30.7)  bleed 4%
-  round 11  n=  63   14.4 s (6.8-31.7)  bleed 2%
-  round 12  n=  51   12.1 s (6.2-30.8)  bleed 4%
-  round 13  n=  38   12.3 s (6.2-28.2)  bleed 5%
-  round 14  n=  28   11.9 s (6.4-28.6)  bleed 11%
-  round 15  n=   8    8.8 s (7.0-17.4)  bleed 0%
+  round  1  n= 240   29.6 s (16.7-49.0)  bleed 29%
+  round  2  n= 240   27.9 s (16.5-47.0)  bleed 27%
+  round  3  n= 240   27.9 s (17.1-46.0)  bleed 25%
+  round  4  n= 240   26.1 s (15.4-47.0)  bleed 25%
+  round  5  n= 240   26.0 s (14.4-47.0)  bleed 26%
+  round  6  n= 240   25.8 s (13.6-47.0)  bleed 21%
+  round  7  n= 240   24.9 s (13.1-46.3)  bleed 22%
+  round  8  n= 237   25.6 s (12.3-47.0)  bleed 24%
+  round  9  n= 205   24.4 s (11.7-45.3)  bleed 18%
+  round 10  n= 172   24.1 s (10.8-44.7)  bleed 17%
+  round 11  n= 137   20.2 s (9.2-50.0)  bleed 22%
+  round 12  n= 111   21.7 s (9.5-43.0)  bleed 18%
+  round 13  n=  87   23.2 s (9.8-44.0)  bleed 17%
+  round 14  n=  49   25.1 s (10.4-46.0)  bleed 24%
+  round 15  n=  19   26.0 s (11.7-35.2)  bleed 5%
+  round 16  n=   4   12.3 s (11.8-31.3)  bleed 0%
 places by style (4.5 is average):
-  big     3.23  first 37%
-  open    3.83  first 22%
-  wall    4.33  first 13%
-  rush    4.67  first 0%
-  many    5.27  first 0%
-  poison  5.27  first 3%
-  long    5.57  first 3%
-the Reader: share of its lobbies (60) in which it bought each thing, and how many it bought per lobby
-  Jabs           50%   1.3 each
-  Rising Strike  75%   1.8 each
-  Sting          45%   1.1 each
-  Haymaker       80%   1.7 each
-  Block          92%   2.6 each
-  Brace          35%   0.4 each
-  Roll           93%   1.4 each
-  Second Wind    62%   1.0 each
-  Iron Skin      15%   0.2 each
-  Wind Up        93%   2.9 each
-  Quick Feet     97%   3.1 each
-  Momentum       45%   0.8 each
-  Battle Cry     15%   0.2 each
-  step hp        83%   1.3 each
-  step str       42%   0.6 each
-  step spd      100%   6.0 each  ALWAYS
-  step arm      100%   3.8 each  ALWAYS
-  Opener         55%   0.6 each
-  Last Stand     43%   0.5 each
-  Endurance      18%   0.2 each
+  big     3.52  first 15%
+  many    4.22  first 7%
+  open    4.32  first 20%
+  rush    4.33  first 13%
+  poison  4.75  first 5%
+  wall    5.22  first 10%
+  long    5.33  first 10%
+the Reader: share of its lobbies (120) in which it bought each thing, and how many it bought per lobby
+  Jabs           63%   2.1 each
+  Rising Strike  66%   1.8 each
+  Sting          66%   1.6 each
+  Haymaker       60%   1.2 each
+  Block          84%   2.4 each
+  Brace          41%   0.5 each
+  Roll           50%   0.6 each
+  Second Wind    71%   1.1 each
+  Iron Skin      51%   1.0 each
+  Wind Up        94%   2.8 each
+  Quick Feet     85%   2.8 each
+  Momentum       54%   1.2 each
+  Battle Cry     40%   0.8 each
+  step hp        93%   2.3 each
+  step str       76%   1.8 each
+  step spd      100%   4.6 each  ALWAYS
+  step arm       77%   1.6 each
+  Opener         42%   0.4 each
+  Last Stand     39%   0.4 each
+  Endurance      52%   0.6 each
